@@ -2733,7 +2733,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                         <div id="loaded-uq-stat-banner" class="hidden items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
                             <span class="flex items-center gap-2">
                                 <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
-                                <span>Đang nạp hồ sơ từ Sổ thống kê ủy quyền để chỉnh sửa / in lại.</span>
+                                <span id="loaded-uq-stat-banner-text">Đang nạp hồ sơ từ Sổ thống kê ủy quyền để chỉnh sửa / in lại.</span>
                             </span>
                             <button type="button" onclick="clearLoadedUqStatBanner()" class="text-amber-700 hover:underline font-bold">Đóng</button>
                         </div>
@@ -2755,7 +2755,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-3 gap-3 pt-1 pb-0.5 max-w-[420px]">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 pb-0.5 max-w-[540px]">
                                 <button type="button" id="btn-uq-mode-BOTH" onclick="selectUqDocMode('BOTH')" title="Trọn bộ 2 mẫu: Giấy Ủy quyền + Biên bản Bàn giao" class="group flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer">
                                     <span class="uq-tpl-icon-box relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-[16px] flex items-center justify-center shadow-sm transition-all duration-150 group-hover:-translate-y-0.5 group-hover:shadow-md" style="background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);">
                                         <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none"><rect x="15" y="6" width="20" height="26" rx="2.8" fill="#c7d2fe" fill-opacity="0.9"/><rect x="10" y="10" width="22" height="28" rx="3" fill="#ffffff" fill-opacity="0.97"/><path d="M15 18h12M15 23h12M15 28h7" stroke="#a5b4fc" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="31" r="7.5" fill="#22c55e" stroke="#ffffff" stroke-width="2"/><path d="M28.8 31.1l2.1 2.1 4.2-4.4" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2782,6 +2782,15 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                         </span>
                                     </span>
                                     <span class="uq-tpl-label text-[11.5px] font-bold text-slate-700 leading-tight text-center transition">Biên bản bàn giao</span>
+                                </button>
+                                <button type="button" id="btn-uq-mode-BIEN_BAN_TRA" onclick="selectUqDocMode('BIEN_BAN_TRA')" title="Mẫu 3: Biên bản bàn giao hoàn trả văn bằng, chứng chỉ &amp; sổ gốc" class="group flex flex-col items-center gap-1.5 focus:outline-none cursor-pointer">
+                                    <span class="uq-tpl-icon-box relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-[16px] flex items-center justify-center shadow-sm transition-all duration-150 group-hover:-translate-y-0.5 group-hover:shadow-md" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                                        <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none"><rect x="10" y="10" width="24" height="30" rx="3" fill="#ffffff" fill-opacity="0.97"/><rect x="17" y="6.5" width="10" height="6" rx="2" fill="#fde68a" stroke="#d97706" stroke-width="1.3"/><path d="M15 19h14M15 24.5h11M15 30h8" stroke="#fcd34d" stroke-width="2.2" stroke-linecap="round"/><circle cx="32.5" cy="31.5" r="8" fill="#ea580c" stroke="#ffffff" stroke-width="2.2"/><path d="M35.5 31.5a3.5 3.5 0 0 0-5.8-2.6l-1.2 1.1m0 0h3.1m-3.1 0v-3.1m1 7.2a3.5 3.5 0 0 0 5.5-1.1" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                        <span class="uq-tpl-check hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-blue-600 text-white border-2 border-white items-center justify-center shadow-sm">
+                                            <i class="fa-solid fa-check text-[9px]"></i>
+                                        </span>
+                                    </span>
+                                    <span class="uq-tpl-label text-[11.5px] font-bold text-slate-700 leading-tight text-center transition">Biên bản hoàn trả</span>
                                 </button>
                             </div>
                         </div>
@@ -3327,7 +3336,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                         <div class="flex items-center justify-between max-w-[210mm] mx-auto mb-3 px-1 text-[11px] text-slate-600 font-medium">
                                             <span class="flex items-center gap-1.5 font-bold text-indigo-950">
                                                 <i class="fa-solid fa-clipboard-check text-indigo-600"></i>
-                                                Trang 2 • BIÊN BẢN BÀN GIAO VĂN BẰNG, CHỨNG CHỈ &amp; HỒ SƠ (Khổ A4 Dọc)
+                                                <span id="lbl-uq-sheet-bienban-title">Trang 2 • BIÊN BẢN BÀN GIAO VĂN BẰNG, CHỨNG CHỈ &amp; HỒ SƠ (Khổ A4 Dọc)</span>
                                             </span>
                                             <span id="sheet-meter-uq-p2" class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[11px]">✓ Trang 2: 0/297 mm (Vừa 1 trang)</span>
                                         </div>
@@ -3450,7 +3459,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                     <th class="p-3 font-bold">Địa điểm cấp phát</th>
                                     <th class="p-3 font-bold text-center">SL Bằng/CC</th>
                                     <th class="p-3 font-bold">Ghi chú Số hiệu / Sổ gốc</th>
-                                    <th class="p-3 font-bold">Trạng thái hoàn trả</th>
+                                    <th class="p-3 font-bold">In trả</th>
                                     <th class="p-3 font-bold text-right">Thao tác</th>
                                 </tr>
                             </thead>
@@ -3970,6 +3979,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             activeTab: 'compose',
             authSubTab: 'compose',
             uqDocMode: 'BOTH',
+            uqBbReturnMode: false,
             uqDirectEditA4: false,
             uqManualA4Edited: false,
             paperSelectionRange: null,
@@ -8635,10 +8645,11 @@ ${cleanedWordPage2}
         }
 
         function selectUqDocMode(mode) {
-            if (!['BOTH', 'GIAY_UQ', 'BIEN_BAN'].includes(mode)) mode = 'BOTH';
+            if (!['BOTH', 'GIAY_UQ', 'BIEN_BAN', 'BIEN_BAN_TRA'].includes(mode)) mode = 'BOTH';
             appState.uqDocMode = mode;
+            appState.uqBbReturnMode = (mode === 'BIEN_BAN_TRA');
 
-            ['BOTH', 'GIAY_UQ', 'BIEN_BAN'].forEach(m => {
+            ['BOTH', 'GIAY_UQ', 'BIEN_BAN', 'BIEN_BAN_TRA'].forEach(m => {
                 const btn = document.getElementById('btn-uq-mode-' + m);
                 if (!btn) return;
                 const isAct = (m === mode);
@@ -8665,7 +8676,13 @@ ${cleanedWordPage2}
             });
 
             const showGiay = (mode === 'BOTH' || mode === 'GIAY_UQ');
-            const showBb = (mode === 'BOTH' || mode === 'BIEN_BAN');
+            const showBb = (mode === 'BOTH' || mode === 'BIEN_BAN' || mode === 'BIEN_BAN_TRA');
+            const bbTitleEl = document.getElementById('lbl-uq-sheet-bienban-title');
+            if (bbTitleEl) {
+                bbTitleEl.textContent = mode === 'BIEN_BAN_TRA'
+                    ? 'BIÊN BẢN BÀN GIAO HOÀN TRẢ VĂN BẰNG, CHỨNG CHỈ & HỒ SƠ (Khổ A4 Dọc)'
+                    : 'Trang 2 • BIÊN BẢN BÀN GIAO VĂN BẰNG, CHỨNG CHỈ & HỒ SƠ (Khổ A4 Dọc)';
+            }
 
             document.getElementById('box-uq-kinhgui')?.classList.toggle('hidden', !showGiay);
             document.getElementById('box-uq-only-fields')?.classList.toggle('hidden', !showGiay);
@@ -8932,11 +8949,35 @@ ${cleanedWordPage2}
                 </tr>
             `).join('');
 
+            const isReturnMode = (appState.uqDocMode === 'BIEN_BAN_TRA' || !!appState.uqBbReturnMode);
+            const bbTitleMain = isReturnMode ? 'BIÊN BẢN BÀN GIAO HOÀN TRẢ' : 'BIÊN BẢN BÀN GIAO';
+            const bbSubtitle = isReturnMode
+                ? '(V/v bàn giao trả lại văn bằng, chứng chỉ và hồ sơ sau đợt cấp phát)'
+                : '(V/v bàn giao văn bằng, chứng chỉ và hồ sơ cấp phát)';
+            const bbIntroText = isReturnMode
+                ? `Hai bên tiến hành bàn giao trả lại văn bằng, chứng chỉ chưa phát, sổ gốc và các hồ sơ, tài liệu sau đợt cấp phát ngày ${wrapRed(bbNgayPhat, '.../.../2026', false, 'bb_ngay_phat')} cụ thể như sau:`
+                : `Hai bên tiến hành bàn giao văn bằng, chứng chỉ và các hồ sơ, tài liệu phục vụ công tác cấp phát ngày ${wrapRed(bbNgayPhat, '.../.../2026', false, 'bb_ngay_phat')} cụ thể như sau:`;
+            const bbCommitHtml = isReturnMode
+                ? `
+                <p style="margin: 2pt 0 2.5pt 14pt; text-align: justify; font-size: ${fontSize}; line-height: 1.33;">
+                    - Bên B đã kiểm tra, đối chiếu đúng số lượng, số hiệu và tình trạng nguyên vẹn của toàn bộ văn bằng, chứng chỉ chưa phát, sổ gốc và danh sách đã ký nhận do Bên A bàn giao trả lại.
+                </p>
+                <p style="margin: 2pt 0 3pt 14pt; text-align: justify; font-size: ${fontSize}; line-height: 1.33;">
+                    - Hai bên thống nhất xác nhận việc bàn giao hoàn trả hồ sơ đã đầy đủ theo đúng quy định.
+                </p>`
+                : `
+                <p style="margin: 2pt 0 2.5pt 14pt; text-align: justify; font-size: ${fontSize}; line-height: 1.33;">
+                    - Bên B đã kiểm tra đúng số lượng, số hiệu và tình trạng nguyên vẹn của toàn bộ văn bằng, chứng chỉ và hồ sơ nêu trên.
+                </p>
+                <p style="margin: 2pt 0 3pt 14pt; text-align: justify; font-size: ${fontSize}; line-height: 1.33;">
+                    - Bên B chịu trách nhiệm bảo quản an toàn và hoàn trả lại toàn bộ danh sách đã ký nhận cùng số văn bằng, chứng chỉ chưa phát (kèm sổ gốc) cho Bên A vào ngày ${wrapRed(bbNgayTra, '.../.../2026', false, 'bb_ngay_tra')}.
+                </p>`;
+
             let html = `
                 ${buildUqHeaderTwoColsHtml(diaDanh, ngay, thang, nam)}
                 <div style="text-align:center; margin: 4pt 0 7pt 0;">
-                    <div style="font-size:15pt; font-weight:bold; text-transform:uppercase; line-height:1.28;">BIÊN BẢN BÀN GIAO</div>
-                    <div style="font-size:12.5pt; font-style:italic; line-height:1.32;">(V/v bàn giao văn bằng, chứng chỉ và hồ sơ cấp phát)</div>
+                    <div style="font-size:15pt; font-weight:bold; text-transform:uppercase; line-height:1.28;">${bbTitleMain}</div>
+                    <div style="font-size:12.5pt; font-style:italic; line-height:1.32;">${bbSubtitle}</div>
                 </div>
 
                 <p style="${pIndentStyle}">
@@ -8945,14 +8986,14 @@ ${cleanedWordPage2}
 
                 <div style="${secTitleStyle}">1. BÊN GIAO (Bên A):</div>
                 <div style="${bulletStyle}"><strong>- Họ và tên:</strong> ${wrapRed(benATen, '............................................................................', true, 'bb_bena_ten')}</div>
-                <div style="${bulletStyle}"><strong>- Chức vụ:</strong> <span data-slot="bb_bena_chucvu">${escHtml(benAChucVu)}</span></div>
+                <div style="${bulletStyle}"><strong>- ${isReturnMode ? 'Chức vụ/Đơn vị' : 'Chức vụ'}:</strong> <span data-slot="bb_bena_chucvu">${escHtml(benAChucVu)}</span></div>
 
                 <div style="${secTitleStyle}">2. BÊN NHẬN (Bên B):</div>
                 <div style="${bulletStyle}"><strong>- Họ và tên:</strong> ${wrapRed(benBTen, '............................................................................', true, 'bb_benb_ten')}</div>
-                <div style="${bulletStyle}"><strong>- Chức vụ/Đơn vị:</strong> ${wrapRed(benBDonVi, '............................................................................', false, 'bb_benb_donvi')}</div>
+                <div style="${bulletStyle}"><strong>- ${isReturnMode ? 'Chức vụ' : 'Chức vụ/Đơn vị'}:</strong> ${wrapRed(benBDonVi, '............................................................................', false, 'bb_benb_donvi')}</div>
 
                 <p style="margin: 5pt 0 5pt 0; text-align: justify; font-size: ${fontSize}; line-height: 1.34;">
-                    Hai bên tiến hành bàn giao văn bằng, chứng chỉ và các hồ sơ, tài liệu phục vụ công tác cấp phát ngày ${wrapRed(bbNgayPhat, '.../.../2026', false, 'bb_ngay_phat')} cụ thể như sau:
+                    ${bbIntroText}
                 </p>
 
                 <table class="doc-border-table" width="100%" style="width:100.0%; border-collapse:collapse; margin: 4pt 0 6pt 0; font-family:'Times New Roman', Times, serif; font-size:11.5pt; line-height:1.28;">
@@ -8969,13 +9010,7 @@ ${cleanedWordPage2}
                     <tbody data-tbody-slot="bb_tbody">${rowsHtml}</tbody>
                 </table>
 
-                <div style="${secTitleStyle}">Cam kết và trách nhiệm:</div>
-                <p style="margin: 2pt 0 2.5pt 14pt; text-align: justify; font-size: ${fontSize}; line-height: 1.33;">
-                    - Bên B đã kiểm tra đúng số lượng, số hiệu và tình trạng nguyên vẹn của toàn bộ văn bằng, chứng chỉ và hồ sơ nêu trên.
-                </p>
-                <p style="margin: 2pt 0 3pt 14pt; text-align: justify; font-size: ${fontSize}; line-height: 1.33;">
-                    - Bên B chịu trách nhiệm bảo quản an toàn và hoàn trả lại toàn bộ danh sách đã ký nhận cùng số văn bằng, chứng chỉ chưa phát (kèm sổ gốc) cho Bên A vào ngày ${wrapRed(bbNgayTra, '.../.../2026', false, 'bb_ngay_tra')}.
-                </p>
+                <div style="${secTitleStyle}">Cam kết và trách nhiệm:</div>${bbCommitHtml}
                 <p style="${pIndentStyle}">
                     Biên bản được lập thành 02 bản có giá trị như nhau, mỗi bên giữ 01 bản để theo dõi và đối chiếu./.
                 </p>
@@ -9037,7 +9072,8 @@ ${cleanedWordPage2}
             }
             if (bbEl) {
                 const freshBb = buildBienBanBanGiaoInnerHtml({ forceBlack: false });
-                const savedBb = getSavedBaseTemplateEntry('uq:BIEN_BAN');
+                const bbTplKey = appState.uqDocMode === 'BIEN_BAN_TRA' ? 'uq:BIEN_BAN_TRA' : 'uq:BIEN_BAN';
+                const savedBb = getSavedBaseTemplateEntry(bbTplKey);
                 if (savedBb && savedBb.html) {
                     bbEl.style.padding = savedBb.padding || `${t.padVertMm}mm 15mm ${t.padVertMm}mm 25mm`;
                     if (savedBb.fontSize) bbEl.style.fontSize = savedBb.fontSize;
@@ -9112,7 +9148,7 @@ ${cleanedWordPage2}
                 lbl.textContent = 'Sửa trên giấy: BẬT';
                 updatePaperTuningLabels('uq');
                 updatePageHeightMeters('uq');
-                if (appState.uqDocMode !== 'BIEN_BAN' && giayEl) {
+                if ((appState.uqDocMode === 'BOTH' || appState.uqDocMode === 'GIAY_UQ') && giayEl) {
                     appState.activePaperId = 'uq-paper-giay';
                     giayEl.focus();
                 } else if (bbEl) {
@@ -9164,6 +9200,7 @@ ${cleanedWordPage2}
             appState.uqBbRows = JSON.parse(JSON.stringify(DEFAULT_BB_HANDOVER_ITEMS));
             renderBbHandoverRowsInputs();
 
+            appState.uqBbReturnMode = false;
             appState.uqManualA4Edited = false;
             document.getElementById('btn-resync-uq-a4')?.classList.add('hidden');
             renderUqA4Preview();
@@ -9215,7 +9252,7 @@ ${cleanedWordPage2}
                 if (!keepRed) h1 = h1.replace(/class="var-red"/g, 'style="color:#000000; background:transparent;"');
                 sheets.push(h1);
             }
-            if (mode === 'BOTH' || mode === 'BIEN_BAN') {
+            if (mode === 'BOTH' || mode === 'BIEN_BAN' || mode === 'BIEN_BAN_TRA') {
                 let h2 = (bbEl && bbEl.innerHTML.trim())
                     ? bbEl.innerHTML
                     : buildBienBanBanGiaoInnerHtml({ forceBlack: !keepRed });
@@ -9314,7 +9351,7 @@ ${cleanedWordPage2}
                     : h1.replace(/class="var-red"/g, 'style="color:#000000;"');
                 parts.push(h1);
             }
-            if (mode === 'BOTH' || mode === 'BIEN_BAN') {
+            if (mode === 'BOTH' || mode === 'BIEN_BAN' || mode === 'BIEN_BAN_TRA') {
                 let h2 = (bbEl && bbEl.innerHTML.trim())
                     ? bbEl.innerHTML
                     : buildBienBanBanGiaoInnerHtml({ forceBlack: !keepRed });
@@ -9366,7 +9403,7 @@ ${joinedBody}
             const url = URL.createObjectURL(blob);
             const rawB = document.getElementById('uq-benb-ten')?.value.trim() || 'CTNH';
             const cleanName = rawB.replace(/[^a-zA-Z0-9\u00C0-\u1EF9\s_-]/g, '').trim().replace(/\s+/g, '_');
-            const prefix = mode === 'GIAY_UQ' ? 'GiayUyQuyen_' : (mode === 'BIEN_BAN' ? 'BienBanBanGiao_' : 'UyQuyen_BanGiao_');
+            const prefix = mode === 'GIAY_UQ' ? 'GiayUyQuyen_' : (mode === 'BIEN_BAN' ? 'BienBanBanGiao_' : (mode === 'BIEN_BAN_TRA' ? 'BienBanHoanTra_' : 'UyQuyen_BanGiao_'));
             const a = document.createElement('a');
             a.href = url;
             a.download = `${prefix}${cleanName || 'DHV'}.doc`;
@@ -9396,6 +9433,7 @@ ${joinedBody}
             });
             return {
                 uqDocMode: appState.uqDocMode,
+                uqBbReturnMode: !!appState.uqBbReturnMode,
                 printSignNames: document.getElementById('chk-uq-print-sign-names')?.checked !== false,
                 fields,
                 uqBbRows: JSON.parse(JSON.stringify(appState.uqBbRows))
@@ -9418,7 +9456,8 @@ ${joinedBody}
                 appState.uqBbRows = JSON.parse(JSON.stringify(snap.uqBbRows));
             }
             renderBbHandoverRowsInputs();
-            selectUqDocMode(snap.uqDocMode || 'BOTH');
+            const snapMode = snap.uqDocMode || (snap.uqBbReturnMode ? 'BIEN_BAN_TRA' : 'BOTH');
+            selectUqDocMode(snapMode);
         }
 
         function recordCurrentAuthToStats(toastMsg) {
@@ -9432,7 +9471,10 @@ ${joinedBody}
             const monthKey = `${pad(m)}/${y}`;
 
             const mode = appState.uqDocMode;
-            const loaiHoSo = mode === 'GIAY_UQ' ? 'Giấy Ủy quyền' : (mode === 'BIEN_BAN' ? 'Biên bản bàn giao' : 'Giấy UQ & BB Bàn giao');
+            const isReturnHandover = (mode === 'BIEN_BAN_TRA');
+            const loaiHoSo = isReturnHandover
+                ? 'Biên bản hoàn trả'
+                : (mode === 'GIAY_UQ' ? 'Giấy Ủy quyền' : (mode === 'BIEN_BAN' ? 'Biên bản bàn giao' : 'Giấy UQ & BB Bàn giao'));
             const ngayCapPhat = document.getElementById('uq-ngay-nhiemvu')?.value.trim() ||
                                 document.getElementById('uq-bb-ngay-phat')?.value.trim() ||
                                 `${pad(d)}/${pad(m)}/${y}`;
@@ -9464,10 +9506,21 @@ ${joinedBody}
                 slVbcc,
                 ghiChuSoHieu,
                 hanTra,
-                trangThai: 'Đang cấp phát',
+                trangThai: isReturnHandover ? 'Đã hoàn trả hồ sơ' : 'Đang cấp phát',
                 syncStatus: appState.gsConfig.webAppUrl ? 'pending' : 'local',
                 formSnapshot: captureUqFormSnapshot()
             };
+
+            if (isReturnHandover && appState.loadedUqStatId) {
+                const origRec = appState.uqPrintedStats.find(x => x.id === appState.loadedUqStatId);
+                if (origRec && origRec.trangThai !== 'Đã hoàn trả hồ sơ') {
+                    origRec.trangThai = 'Đã hoàn trả hồ sơ';
+                    origRec.syncStatus = appState.gsConfig.webAppUrl ? 'pending' : 'local';
+                    if (appState.gsConfig.webAppUrl && appState.gsConfig.autoSyncOnSave) {
+                        postToGSheetsApi(appState.gsConfig.webAppUrl, { action: 'upsertUqStat', record: origRec }).catch(() => {});
+                    }
+                }
+            }
 
             appState.uqPrintedStats.unshift(rec);
             saveUqStatsToStorage();
@@ -9632,8 +9685,9 @@ ${joinedBody}
                         <td class="p-2.5 text-center font-extrabold text-emerald-700">${Number(r.slVbcc) || 0}</td>
                         <td class="p-2.5 font-mono text-[11px]">${escHtml(r.ghiChuSoHieu)}</td>
                         <td class="p-2.5 whitespace-nowrap">
-                            <button type="button" onclick="toggleUqReturnStatus('${escHtml(r.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${isReturned ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}" title="Bấm để đổi trạng thái hoàn trả sổ gốc">
-                                ${isReturned ? '✓ Đã hoàn trả hồ sơ' : '⏳ Đang cấp phát'}
+                            <button type="button" onclick="openReturnHandoverFromStat('${escHtml(r.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1.5 ${isReturned ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-200' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'}" title="Mở mẫu Biên bản bàn giao trả lại từ hồ sơ này (đổi Bên giao và Bên nhận)">
+                                <i class="fa-solid fa-print text-[10px]"></i>
+                                <span>${isReturned ? 'In trả (Đã trả)' : 'In trả'}</span>
                             </button>
                             ${r.hanTra ? `<div class="text-[10.5px] text-slate-400 mt-0.5">Hạn trả: ${escHtml(r.hanTra)}</div>` : ''}
                         </td>
@@ -9694,11 +9748,94 @@ ${joinedBody}
             }
             appState.loadedUqStatId = rec.id;
             const banner = document.getElementById('loaded-uq-stat-banner');
+            const bannerText = document.getElementById('loaded-uq-stat-banner-text');
+            if (bannerText) {
+                bannerText.textContent = 'Đang nạp hồ sơ từ Sổ thống kê ủy quyền để chỉnh sửa / in lại.';
+            }
             if (banner) {
                 banner.classList.remove('hidden');
                 banner.classList.add('flex');
             }
             showToast(`Đã nạp hồ sơ ủy quyền của "${rec.benB}" lên biểu mẫu để sửa / in lại!`, 'success');
+        }
+
+        function openReturnHandoverFromStat(id) {
+            const rec = appState.uqPrintedStats.find(x => x.id === id);
+            if (!rec) return;
+            switchAuthSubTab('compose');
+
+            const alreadyReturnDoc = !!(rec.formSnapshot?.uqDocMode === 'BIEN_BAN_TRA' || rec.formSnapshot?.uqBbReturnMode || rec.loaiHoSo === 'Biên bản hoàn trả' || rec.loaiHoSo === 'Biên bản bàn giao trả lại');
+
+            if (rec.formSnapshot) {
+                if (rec.formSnapshot.fields) {
+                    Object.keys(rec.formSnapshot.fields).forEach(fid => {
+                        const el = document.getElementById(fid);
+                        if (el) el.value = rec.formSnapshot.fields[fid];
+                    });
+                }
+                if (typeof rec.formSnapshot.printSignNames === 'boolean') {
+                    const chk = document.getElementById('chk-uq-print-sign-names');
+                    if (chk) chk.checked = rec.formSnapshot.printSignNames;
+                }
+                if (Array.isArray(rec.formSnapshot.uqBbRows)) {
+                    appState.uqBbRows = JSON.parse(JSON.stringify(rec.formSnapshot.uqBbRows));
+                }
+            } else {
+                const setVal = (fid, val) => { const el = document.getElementById(fid); if (el) el.value = val || ''; };
+                setVal('uq-bena-ten', rec.benA);
+                setVal('uq-benb-ten', rec.benB);
+                setVal('uq-benb-donvi', rec.donViB);
+                setVal('uq-benb-cccd', rec.cccdB);
+                setVal('uq-dia-diem-phat', rec.diaDiem);
+                setVal('uq-ngay-nhiemvu', rec.ngayCapPhat);
+                setVal('uq-bb-ngay-phat', rec.ngayCapPhat);
+                setVal('uq-bb-ngay-tra', rec.hanTra);
+                if (appState.uqBbRows[0]) {
+                    appState.uqBbRows[0].sl = String(rec.slVbcc || '');
+                    appState.uqBbRows[0].ghiChu = rec.ghiChuSoHieu || '';
+                }
+            }
+
+            // Tự động đảo ngược thông tin Bên giao (Bên A) <-> Bên nhận (Bên B) và tên ký tương ứng
+            if (!alreadyReturnDoc) {
+                const benATenEl = document.getElementById('uq-bena-ten');
+                const benACvEl = document.getElementById('uq-bena-chucvu');
+                const benASdtEl = document.getElementById('uq-bena-sdt');
+                const benBTenEl = document.getElementById('uq-benb-ten');
+                const benBDvEl = document.getElementById('uq-benb-donvi');
+                const benBSdtEl = document.getElementById('uq-benb-sdt');
+
+                const oldATen = benATenEl?.value || '';
+                const oldACv = benACvEl?.value || '';
+                const oldASdt = benASdtEl?.value || '';
+                const oldBTen = benBTenEl?.value || '';
+                const oldBDv = benBDvEl?.value || '';
+                const oldBSdt = benBSdtEl?.value || '';
+
+                if (benATenEl) benATenEl.value = oldBTen;
+                if (benACvEl) benACvEl.value = oldBDv;
+                if (benASdtEl) benASdtEl.value = oldBSdt;
+                if (benBTenEl) benBTenEl.value = oldATen;
+                if (benBDvEl) benBDvEl.value = oldACv;
+                if (benBSdtEl) benBSdtEl.value = oldASdt;
+            }
+
+            renderBbHandoverRowsInputs();
+            appState.uqManualA4Edited = false;
+            document.getElementById('btn-resync-uq-a4')?.classList.add('hidden');
+            selectUqDocMode('BIEN_BAN_TRA');
+
+            appState.loadedUqStatId = rec.id;
+            const banner = document.getElementById('loaded-uq-stat-banner');
+            const bannerText = document.getElementById('loaded-uq-stat-banner-text');
+            if (bannerText) {
+                bannerText.textContent = `Đang lập Biên bản bàn giao trả lại từ hồ sơ của "${rec.benB}" (đã tự động đổi Bên giao ↔ Bên nhận và tên ký).`;
+            }
+            if (banner) {
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+            }
+            showToast(`Đã mở Biên bản bàn giao trả lại (đổi Bên giao: ${document.getElementById('uq-bena-ten')?.value || ''} → Bên nhận: ${document.getElementById('uq-benb-ten')?.value || ''})!`, 'success');
         }
 
         function deleteUqStatRecord(id) {
@@ -9979,7 +10116,7 @@ ${joinedBody}
             }
             const fallbackId = scope === 'compose'
                 ? 'a4-paper'
-                : (appState.uqDocMode === 'BIEN_BAN' ? 'uq-paper-bienban' : 'uq-paper-giay');
+                : ((appState.uqDocMode === 'BIEN_BAN' || appState.uqDocMode === 'BIEN_BAN_TRA') ? 'uq-paper-bienban' : 'uq-paper-giay');
             return document.getElementById(appState.activePaperId || fallbackId) || document.getElementById(fallbackId);
         }
 
@@ -10136,7 +10273,7 @@ ${joinedBody}
             if (appState.uqDocMode === 'BOTH' || appState.uqDocMode === 'GIAY_UQ') {
                 list.push(document.getElementById('uq-paper-giay'));
             }
-            if (appState.uqDocMode === 'BOTH' || appState.uqDocMode === 'BIEN_BAN') {
+            if (appState.uqDocMode === 'BOTH' || appState.uqDocMode === 'BIEN_BAN' || appState.uqDocMode === 'BIEN_BAN_TRA') {
                 list.push(document.getElementById('uq-paper-bienban'));
             }
             return list.filter(Boolean);
@@ -10423,7 +10560,7 @@ ${joinedBody}
             } else {
                 const p1 = document.getElementById('uq-paper-giay');
                 const p2 = document.getElementById('uq-paper-bienban');
-                const mm1 = (appState.uqDocMode !== 'BIEN_BAN' && p1) ? measureNaturalPaperMm(p1) : 0;
+                const mm1 = ((appState.uqDocMode === 'BOTH' || appState.uqDocMode === 'GIAY_UQ') && p1) ? measureNaturalPaperMm(p1) : 0;
                 const mm2 = (appState.uqDocMode !== 'GIAY_UQ' && p2) ? measureNaturalPaperMm(p2) : 0;
 
                 if (p1) p1.classList.toggle('has-page-overflow', mm1 > safeLimit);
@@ -11152,6 +11289,7 @@ ${joinedBody}
             const mode = appState.uqDocMode;
             if (mode === 'GIAY_UQ') return !!getSavedBaseTemplateEntry('uq:GIAY_UQ');
             if (mode === 'BIEN_BAN') return !!getSavedBaseTemplateEntry('uq:BIEN_BAN');
+            if (mode === 'BIEN_BAN_TRA') return !!getSavedBaseTemplateEntry('uq:BIEN_BAN_TRA');
             return !!(getSavedBaseTemplateEntry('uq:GIAY_UQ') || getSavedBaseTemplateEntry('uq:BIEN_BAN'));
         }
 
@@ -11310,6 +11448,7 @@ ${joinedBody}
             const mode = appState.uqDocMode;
             if (mode === 'GIAY_UQ') return 'Mẫu Giấy Ủy quyền';
             if (mode === 'BIEN_BAN') return 'Mẫu Biên bản Bàn giao VBCC';
+            if (mode === 'BIEN_BAN_TRA') return 'Mẫu Biên bản Hoàn trả VBCC';
             return 'Bộ mẫu Giấy Ủy quyền & Biên bản Bàn giao';
         }
 
@@ -11411,8 +11550,9 @@ ${joinedBody}
                         updatedAt: nowIso
                     };
                 }
-                if ((mode === 'BOTH' || mode === 'BIEN_BAN') && bbEl && bbEl.innerHTML.trim()) {
-                    appState.savedBaseTemplates['uq:BIEN_BAN'] = {
+                if ((mode === 'BOTH' || mode === 'BIEN_BAN' || mode === 'BIEN_BAN_TRA') && bbEl && bbEl.innerHTML.trim()) {
+                    const bbSaveKey = mode === 'BIEN_BAN_TRA' ? 'uq:BIEN_BAN_TRA' : 'uq:BIEN_BAN';
+                    appState.savedBaseTemplates[bbSaveKey] = {
                         html: cleanPaperHtmlBeforeSavingTemplate(bbEl),
                         padding: bbEl.style.padding || '',
                         fontSize: bbEl.style.fontSize || '',
@@ -11496,6 +11636,7 @@ ${joinedBody}
                 const mode = appState.uqDocMode;
                 if (mode === 'BOTH' || mode === 'GIAY_UQ') delete appState.savedBaseTemplates['uq:GIAY_UQ'];
                 if (mode === 'BOTH' || mode === 'BIEN_BAN') delete appState.savedBaseTemplates['uq:BIEN_BAN'];
+                if (mode === 'BIEN_BAN_TRA') delete appState.savedBaseTemplates['uq:BIEN_BAN_TRA'];
                 saveBaseTemplatesToStorage();
                 appState.uqManualA4Edited = false;
                 document.getElementById('btn-resync-uq-a4')?.classList.add('hidden');
@@ -11640,6 +11781,7 @@ ${joinedBody}
             clearUqStatFilters,
             renderUqStatsView,
             toggleUqReturnStatus,
+            openReturnHandoverFromStat,
             loadUqStatToCompose,
             deleteUqStatRecord,
             exportUqStatsToExcelXls,
