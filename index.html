@@ -33,14 +33,15 @@
                 linear-gradient(135deg, #eaf2fc 0%, #f4f7fc 50%, #fcfaf0 100%);
         }
         .home-nav-card {
-            background: #ffffff;
-            border: 1px solid rgba(226, 232, 240, 0.85);
+            background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+            border: 1px solid rgba(203, 220, 242, 0.9);
             border-radius: 14px;
             box-shadow: 0 4px 18px rgba(30, 72, 132, 0.055), 0 1px 3px rgba(15, 23, 42, 0.03);
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
         }
         .home-nav-card:hover {
             transform: translateY(-4px);
+            background: linear-gradient(180deg, #ffffff 0%, #ebf3fe 100%);
             border-color: #93c5fd;
             box-shadow: 0 14px 30px rgba(37, 99, 235, 0.12), 0 3px 8px rgba(37, 99, 235, 0.06);
         }
@@ -84,33 +85,35 @@
         }
         .ui-input {
             width: 100%;
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
+            background-color: #f3f7fd;
+            border: 1px solid #d5e2f2;
             border-radius: 10px;
             padding: 8px 12px;
             font-size: 13.5px;
             line-height: 1.4;
             color: #0f172a;
             transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025);
             outline: none;
         }
         .ui-input::placeholder {
-            color: #94a3b8;
+            color: #8da0b8;
             font-weight: 400;
         }
         .ui-input:hover {
-            border-color: #94a3b8;
+            background-color: #ecf3fc;
+            border-color: #a9c3e2;
         }
         .ui-input:focus {
+            background-color: #ffffff;
             border-color: #2563eb;
             box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
         }
 
         /* Card phân vùng nhập liệu thoáng, dễ quét mắt */
         .form-section-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid #dce6f4;
             border-radius: 16px;
             padding: 16px;
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
