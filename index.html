@@ -867,7 +867,7 @@
                 </div>
                 <div class="sm:col-span-4">
                     <label class="ui-label">Ngày ủy quyền / cấp phát</label>
-                    <input type="text" id="muq-ngay" placeholder="22/12/2026" class="ui-input">
+                    <input type="text" id="muq-ngay" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" class="ui-input">
                 </div>
                 <div class="sm:col-span-3">
                     <label class="ui-label">SL Bằng/CC</label>
@@ -1434,7 +1434,7 @@
                                 </div>
                                 <div class="sm:col-span-4">
                                     <label class="ui-label">Ngày VB/CV đến</label>
-                                    <input type="text" id="inp-ngay-cv-den" oninput="onFormChange()" placeholder="VD: 07/12/2026" class="ui-input">
+                                    <input type="text" id="inp-ngay-cv-den" inputmode="numeric" maxlength="10" oninput="onFormChange()" placeholder="dd/mm/yyyy" class="ui-input">
                                 </div>
                             </div>
                         </div>
@@ -2879,7 +2879,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                     </div>
                                     <div class="sm:col-span-4">
                                         <label class="ui-label">Cấp ngày</label>
-                                        <input type="text" id="uq-benb-cccd-ngay" oninput="onUqFormChange()" placeholder="12/06/2022" class="ui-input">
+                                        <input type="text" id="uq-benb-cccd-ngay" inputmode="numeric" maxlength="10" oninput="onUqFormChange()" placeholder="dd/mm/yyyy" class="ui-input">
                                     </div>
                                     <div class="sm:col-span-4">
                                         <label class="ui-label">Nơi cấp</label>
@@ -2894,11 +2894,19 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                     </div>
                                     <div class="sm:col-span-4">
                                         <label class="ui-label">Ngày thực hiện nhiệm vụ</label>
-                                        <input type="text" id="uq-ngay-nhiemvu" oninput="onUqFormChange()" placeholder="20/12/2026" class="ui-input font-semibold">
+                                        <input type="text" id="uq-ngay-nhiemvu" inputmode="numeric" maxlength="10" oninput="onUqFormChange()" placeholder="dd/mm/yyyy" class="ui-input font-semibold">
                                     </div>
                                     <div class="sm:col-span-3">
                                         <label class="ui-label">Thứ</label>
-                                        <input type="text" id="uq-thu-nhiemvu" oninput="onUqFormChange()" placeholder="Chủ nhật" class="ui-input text-center">
+                                        <select id="uq-thu-nhiemvu" onchange="onUqFormChange()" class="ui-input text-center font-semibold">
+                                            <option value="Thứ Hai">Thứ Hai</option>
+                                            <option value="Thứ Ba">Thứ Ba</option>
+                                            <option value="Thứ Tư">Thứ Tư</option>
+                                            <option value="Thứ Năm">Thứ Năm</option>
+                                            <option value="Thứ Sáu">Thứ Sáu</option>
+                                            <option value="Thứ Bảy">Thứ Bảy</option>
+                                            <option value="Chủ nhật" selected="">Chủ nhật</option>
+                                        </select>
                                     </div>
                                 </div>
 
@@ -2915,11 +2923,11 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                                     <div class="sm:col-span-6">
                                         <label class="ui-label">Thời hạn UQ: Từ ngày</label>
-                                        <input type="text" id="uq-tu-ngay" oninput="onUqFormChange()" placeholder="19/12/2026" class="ui-input">
+                                        <input type="text" id="uq-tu-ngay" inputmode="numeric" maxlength="10" oninput="onUqFormChange()" placeholder="dd/mm/yyyy" class="ui-input">
                                     </div>
                                     <div class="sm:col-span-6">
                                         <label class="ui-label">Đến hết ngày</label>
-                                        <input type="text" id="uq-den-ngay" oninput="onUqFormChange()" placeholder="21/12/2026" class="ui-input">
+                                        <input type="text" id="uq-den-ngay" inputmode="numeric" maxlength="10" oninput="onUqFormChange()" placeholder="dd/mm/yyyy" class="ui-input">
                                     </div>
                                 </div>
 
@@ -10979,16 +10987,33 @@ ${joinedBody}
         }
 
         // Tự động chèn dấu "/" cho tất cả ô nhập Ngày sinh (chỉ cần gõ số, VD: 03071992 -> 03/07/1992)
+        const QUICK_DATE_IDS = new Set([
+            't4-ngay-sinh', 't7-ngay-sinh', 'inp-ngay-cv-den',
+            'uq-benb-cccd-ngay', 'uq-ngay-nhiemvu', 'uq-tu-ngay', 'uq-den-ngay',
+            'muq-ngay'
+        ]);
+
         function isQuickDobInput(el) {
             if (!el || el.tagName !== 'INPUT' || el.type !== 'text') return false;
             const id = (el.id || '').toLowerCase();
             const onin = el.getAttribute('oninput') || '';
             const ph = (el.getAttribute('placeholder') || '').toLowerCase();
-            return id === 't4-ngay-sinh'
-                || id === 't7-ngay-sinh'
+            return QUICK_DATE_IDS.has(id)
                 || onin.includes("'ngaySinh'")
                 || ph.includes('dd/mm/yyyy')
                 || ph.includes('ngày sinh');
+        }
+
+        function syncThuFromUqDate(dateStr) {
+            const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(dateStr || '').trim());
+            if (!m) return;
+            const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+            if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return;
+            const dt = new Date(y, mo - 1, d);
+            if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return;
+            const names = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            const sel = document.getElementById('uq-thu-nhiemvu');
+            if (sel) sel.value = names[dt.getDay()];
         }
 
         function formatQuickDateValue(raw) {
@@ -11023,6 +11048,9 @@ ${joinedBody}
                         newPos++;
                     }
                     try { el.setSelectionRange(newPos, newPos); } catch (_) {}
+                }
+                if ((el.id || '').toLowerCase() === 'uq-ngay-nhiemvu') {
+                    syncThuFromUqDate(el.value);
                 }
             }, true);
 
