@@ -794,7 +794,7 @@
                 </div>
                 <div class="sm:col-span-4">
                     <label class="ui-label">Ngày CV đi</label>
-                    <input type="text" id="ms-ngay-cv-di" placeholder="18/12/2026" class="ui-input">
+                    <input type="text" id="ms-ngay-cv-di" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" class="ui-input">
                 </div>
                 <div class="sm:col-span-4">
                     <label class="ui-label">Số &amp; Ngày CV đến</label>
@@ -1538,7 +1538,7 @@
                                     </div>
                                     <div class="col-span-6">
                                         <label class="ui-label">Ngày cấp <span class="font-normal text-slate-400">(để trống = ẩn)</span></label>
-                                        <input type="text" id="t2-ngay-cap" oninput="onFormChange()" placeholder="Tùy chọn..." class="ui-input">
+                                        <input type="text" id="t2-ngay-cap" inputmode="numeric" maxlength="10" oninput="onFormChange()" placeholder="dd/mm/yyyy (để trống = ẩn)" class="ui-input">
                                     </div>
                                 </div>
                                 <div class="grid grid-cols-12 gap-2.5">
@@ -1703,7 +1703,7 @@
                                     </div>
                                     <div class="col-span-3">
                                         <label class="ui-label">Ngày cấp</label>
-                                        <input type="text" id="t4-ngay-cap" oninput="onFormChange()" placeholder="28/11/2024" class="ui-input">
+                                        <input type="text" id="t4-ngay-cap" inputmode="numeric" maxlength="10" oninput="onFormChange()" placeholder="dd/mm/yyyy" class="ui-input">
                                     </div>
                                 </div>
                                 <div class="grid grid-cols-12 gap-2.5">
@@ -1880,7 +1880,7 @@
                                     </div>
                                     <div class="col-span-3">
                                         <label class="ui-label">Ngày cấp bằng</label>
-                                        <input type="text" id="t7-ngay-cap" oninput="onFormChange()" placeholder="23/11/2020" class="ui-input">
+                                        <input type="text" id="t7-ngay-cap" inputmode="numeric" maxlength="10" oninput="onFormChange()" placeholder="dd/mm/yyyy" class="ui-input">
                                     </div>
                                 </div>
                                 <div class="grid grid-cols-12 gap-2.5">
@@ -2970,11 +2970,11 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                 </div>
                                 <div class="sm:col-span-6">
                                     <label class="ui-label">Phục vụ cấp phát ngày</label>
-                                    <input type="text" id="uq-bb-ngay-phat" oninput="onUqFormChange()" placeholder="Tự lấy ngày nhiệm vụ..." class="ui-input !text-xs">
+                                    <input type="text" id="uq-bb-ngay-phat" inputmode="numeric" maxlength="10" oninput="onUqFormChange()" placeholder="dd/mm/yyyy (hoặc tự lấy)" class="ui-input !text-xs">
                                 </div>
                                 <div class="sm:col-span-6">
                                     <label class="ui-label">Ngày hoàn trả lại hồ sơ / sổ gốc</label>
-                                    <input type="text" id="uq-bb-ngay-tra" oninput="onUqFormChange()" placeholder="Tự lấy ngày kết thúc UQ..." class="ui-input !text-xs">
+                                    <input type="text" id="uq-bb-ngay-tra" inputmode="numeric" maxlength="10" oninput="onUqFormChange()" placeholder="dd/mm/yyyy (hoặc tự lấy)" class="ui-input !text-xs">
                                 </div>
                             </div>
 
@@ -10989,8 +10989,9 @@ ${joinedBody}
         // Tự động chèn dấu "/" cho tất cả ô nhập Ngày sinh (chỉ cần gõ số, VD: 03071992 -> 03/07/1992)
         const QUICK_DATE_IDS = new Set([
             't4-ngay-sinh', 't7-ngay-sinh', 'inp-ngay-cv-den',
+            't2-ngay-cap', 't4-ngay-cap', 't7-ngay-cap', 'ms-ngay-cv-di',
             'uq-benb-cccd-ngay', 'uq-ngay-nhiemvu', 'uq-tu-ngay', 'uq-den-ngay',
-            'muq-ngay'
+            'uq-bb-ngay-phat', 'uq-bb-ngay-tra', 'muq-ngay'
         ]);
 
         function isQuickDobInput(el) {
