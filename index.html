@@ -33,20 +33,53 @@
                 linear-gradient(135deg, #eaf2fc 0%, #f4f7fc 50%, #fcfaf0 100%);
         }
         .home-nav-card {
-            background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
-            border: 1px solid rgba(203, 220, 242, 0.9);
-            border-radius: 14px;
-            box-shadow: 0 4px 18px rgba(30, 72, 132, 0.055), 0 1px 3px rgba(15, 23, 42, 0.03);
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            background: linear-gradient(155deg, #ffffff 0%, #f5f9ff 100%);
+            border: 1.5px solid rgba(203, 220, 242, 0.9);
+            border-radius: 18px;
+            box-shadow: 0 6px 20px rgba(30, 72, 132, 0.065), 0 1px 3px rgba(15, 23, 42, 0.03);
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
         }
         .home-nav-card:hover {
-            transform: translateY(-4px);
-            background: linear-gradient(180deg, #ffffff 0%, #ebf3fe 100%);
-            border-color: #93c5fd;
-            box-shadow: 0 14px 30px rgba(37, 99, 235, 0.12), 0 3px 8px rgba(37, 99, 235, 0.06);
+            transform: translateY(-5px);
         }
         .home-nav-card:active {
             transform: translateY(-1px);
+        }
+        .home-nav-card--blue {
+            background: linear-gradient(155deg, #ffffff 0%, #eff6ff 55%, #dbeafe 100%);
+            border-color: #bfdbfe;
+        }
+        .home-nav-card--blue:hover {
+            background: linear-gradient(155deg, #ffffff 0%, #e0edff 50%, #cfe4ff 100%);
+            border-color: #60a5fa;
+            box-shadow: 0 16px 32px rgba(37, 99, 235, 0.15), 0 4px 10px rgba(37, 99, 235, 0.08);
+        }
+        .home-nav-card--emerald {
+            background: linear-gradient(155deg, #ffffff 0%, #ecfdf5 55%, #d1fae5 100%);
+            border-color: #a7f3d0;
+        }
+        .home-nav-card--emerald:hover {
+            background: linear-gradient(155deg, #ffffff 0%, #d8fced 50%, #bef7dc 100%);
+            border-color: #34d399;
+            box-shadow: 0 16px 32px rgba(5, 150, 105, 0.15), 0 4px 10px rgba(5, 150, 105, 0.08);
+        }
+        .home-nav-card--violet {
+            background: linear-gradient(155deg, #ffffff 0%, #f5f3ff 55%, #ede9fe 100%);
+            border-color: #ddd6fe;
+        }
+        .home-nav-card--violet:hover {
+            background: linear-gradient(155deg, #ffffff 0%, #ece6ff 50%, #e1d7fe 100%);
+            border-color: #a78bfa;
+            box-shadow: 0 16px 32px rgba(109, 40, 217, 0.15), 0 4px 10px rgba(109, 40, 217, 0.08);
+        }
+        .home-nav-card--amber {
+            background: linear-gradient(155deg, #ffffff 0%, #fffbeb 55%, #fef3c7 100%);
+            border-color: #fde68a;
+        }
+        .home-nav-card--amber:hover {
+            background: linear-gradient(155deg, #ffffff 0%, #fef4d0 50%, #fde9a9 100%);
+            border-color: #f59e0b;
+            box-shadow: 0 16px 32px rgba(217, 119, 6, 0.15), 0 4px 10px rgba(217, 119, 6, 0.08);
         }
         .home-gs-pill {
             background: #ffffff;
@@ -1167,65 +1200,65 @@
             </p>
 
             <!-- 4 Thẻ Điều hướng Mở -->
-            <div class="mt-9 sm:mt-11 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 w-full max-w-[360px] sm:max-w-[732px]">
+            <div class="mt-9 sm:mt-11 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 w-full max-w-[380px] sm:max-w-[780px]">
                 <!-- Thẻ 1: Quản lý in văn bằng -->
-                <button type="button" id="home-card-compose" data-perm="compose" onclick="enterWorkspace('compose')" class="home-nav-card w-full h-[156px] sm:h-[162px] p-4 flex flex-col items-center justify-center text-center cursor-pointer group">
-                    <div class="w-12 h-12 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <button type="button" id="home-card-compose" data-perm="compose" onclick="enterWorkspace('compose')" class="home-nav-card home-nav-card--blue w-full h-[176px] sm:h-[186px] p-4 flex flex-col items-center justify-center text-center cursor-pointer group">
+                    <div class="w-[74px] h-[74px] rounded-2xl bg-gradient-to-br from-blue-500/15 to-blue-600/20 border border-blue-200/80 shadow-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                        <svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true">
                             <!-- Mũ cử nhân -->
-                            <path d="M24 5L6 13L24 21L42 13L24 5Z" fill="#4294F7"></path>
-                            <path d="M10 14.8V21.5H12.6V16L10 14.8Z" fill="#4294F7"></path>
-                            <circle cx="11.3" cy="22.8" r="1.6" fill="#4294F7"></circle>
+                            <path d="M24 5L6 13L24 21L42 13L24 5Z" fill="#2563EB"></path>
+                            <path d="M10 14.8V21.5H12.6V16L10 14.8Z" fill="#2563EB"></path>
+                            <circle cx="11.3" cy="22.8" r="1.6" fill="#2563EB"></circle>
                             <!-- Đầu cử nhân -->
-                            <path d="M16.5 19.2L24 22.5L31.5 19.2V21.2C31.5 25.34 28.14 28.7 24 28.7C19.86 28.7 16.5 25.34 16.5 21.2V19.2Z" fill="#4294F7"></path>
+                            <path d="M16.5 19.2L24 22.5L31.5 19.2V21.2C31.5 25.34 28.14 28.7 24 28.7C19.86 28.7 16.5 25.34 16.5 21.2V19.2Z" fill="#3B82F6"></path>
                             <!-- Vai áo & cổ chữ V -->
-                            <path d="M10 41.5C10 35.4 14.8 31.2 20.4 30.8L24 36.2L27.6 30.8C33.2 31.2 38 35.4 38 41.5C38 42.33 37.33 43 36.5 43H11.5C10.67 43 10 42.33 10 41.5Z" fill="#4294F7"></path>
+                            <path d="M10 41.5C10 35.4 14.8 31.2 20.4 30.8L24 36.2L27.6 30.8C33.2 31.2 38 35.4 38 41.5C38 42.33 37.33 43 36.5 43H11.5C10.67 43 10 42.33 10 41.5Z" fill="#2563EB"></path>
                         </svg>
                     </div>
-                    <span class="mt-3 text-[13.5px] font-bold text-[#23578f] leading-[1.35]">
+                    <span class="mt-3.5 text-[14px] font-bold text-[#1e40af] leading-[1.35]">
                         Quản lý in văn<br>bằng
                     </span>
                 </button>
 
                 <!-- Thẻ 2: Quản lý ủy quyền -->
-                <button type="button" id="home-card-auth" data-perm="auth" onclick="enterWorkspace('auth')" class="home-nav-card w-full h-[156px] sm:h-[162px] p-4 flex flex-col items-center justify-center text-center cursor-pointer group">
-                    <div class="w-12 h-12 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <button type="button" id="home-card-auth" data-perm="auth" onclick="enterWorkspace('auth')" class="home-nav-card home-nav-card--emerald w-full h-[176px] sm:h-[186px] p-4 flex flex-col items-center justify-center text-center cursor-pointer group">
+                    <div class="w-[74px] h-[74px] rounded-2xl bg-gradient-to-br from-emerald-500/15 to-teal-600/20 border border-emerald-200/80 shadow-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                        <svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true">
                             <!-- Trang văn bản có nếp gấp & chữ ký -->
-                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 7C9.79 7 8 8.79 8 11V37C8 39.21 9.79 41 12 41H28C30.21 41 32 39.21 32 37V31.8L24.6 39.2L19.4 40.3L20.5 35.1L32 23.6V16H25C23.34 16 22 14.66 22 13V7H12ZM24.5 7.5V13C24.5 13.28 24.72 13.5 25 13.5H31.5L24.5 7.5ZM12.2 34.8C13.4 33.1 14.7 32.8 15.6 34.1C16.1 34.8 16.7 34.8 17.4 33.8C18.1 32.9 19.2 32.9 19.8 33.9L18.6 35.4C18.3 35.1 18.0 35.1 17.6 35.6C16.5 36.9 15.1 36.8 14.1 35.4C13.8 35.0 13.5 35.1 13.1 35.7L12.2 34.8Z" fill="#4294F7"></path>
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 7C9.79 7 8 8.79 8 11V37C8 39.21 9.79 41 12 41H28C30.21 41 32 39.21 32 37V31.8L24.6 39.2L19.4 40.3L20.5 35.1L32 23.6V16H25C23.34 16 22 14.66 22 13V7H12ZM24.5 7.5V13C24.5 13.28 24.72 13.5 25 13.5H31.5L24.5 7.5ZM12.2 34.8C13.4 33.1 14.7 32.8 15.6 34.1C16.1 34.8 16.7 34.8 17.4 33.8C18.1 32.9 19.2 32.9 19.8 33.9L18.6 35.4C18.3 35.1 18.0 35.1 17.6 35.6C16.5 36.9 15.1 36.8 14.1 35.4C13.8 35.0 13.5 35.1 13.1 35.7L12.2 34.8Z" fill="#059669"></path>
                             <!-- Cây bút ký nghiêng -->
-                            <path d="M38.9 18.3L41.7 21.1C42.48 21.88 42.48 23.15 41.7 23.93L39.8 25.83L34.17 20.2L36.07 18.3C36.85 17.52 38.12 17.52 38.9 18.3Z" fill="#4294F7"></path>
-                            <path d="M32.75 21.62L38.38 27.25L26.85 38.78L21.9 39.85L22.97 34.9L32.75 21.62Z" fill="#4294F7"></path>
+                            <path d="M38.9 18.3L41.7 21.1C42.48 21.88 42.48 23.15 41.7 23.93L39.8 25.83L34.17 20.2L36.07 18.3C36.85 17.52 38.12 17.52 38.9 18.3Z" fill="#0D9488"></path>
+                            <path d="M32.75 21.62L38.38 27.25L26.85 38.78L21.9 39.85L22.97 34.9L32.75 21.62Z" fill="#10B981"></path>
                         </svg>
                     </div>
-                    <span class="mt-3 text-[13.5px] font-bold text-[#23578f] leading-[1.35]">
+                    <span class="mt-3.5 text-[14px] font-bold text-[#065f46] leading-[1.35]">
                         Quản lý ủy quyền
                     </span>
                 </button>
 
                 <!-- Thẻ 3: Sổ thống kê -->
-                <button type="button" id="home-card-stats" data-perm="stats" onclick="enterWorkspace('stats')" class="home-nav-card w-full h-[156px] sm:h-[162px] p-4 flex flex-col items-center justify-center text-center cursor-pointer group">
-                    <div class="w-12 h-12 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-                            <path fill-rule="evenodd" clip-rule="evenodd" d="M11 8C8.79 8 7 9.79 7 12V36C7 38.21 8.79 40 11 40H37C39.21 40 41 38.21 41 36V12C41 9.79 39.21 8 37 8H11ZM11.5 12.5H16.5V17.5H11.5V12.5ZM20.5 12.5H36.5V17.5H20.5V12.5ZM11.5 21.5H16.5V26.5H11.5V21.5ZM20.5 21.5H36.5V26.5H20.5V21.5ZM11.5 30.5H16.5V35.5H11.5V30.5ZM20.5 30.5H36.5V35.5H20.5V30.5Z" fill="#4294F7"></path>
+                <button type="button" id="home-card-stats" data-perm="stats" onclick="enterWorkspace('stats')" class="home-nav-card home-nav-card--violet w-full h-[176px] sm:h-[186px] p-4 flex flex-col items-center justify-center text-center cursor-pointer group">
+                    <div class="w-[74px] h-[74px] rounded-2xl bg-gradient-to-br from-violet-500/15 to-indigo-600/20 border border-violet-200/80 shadow-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                        <svg width="50" height="50" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M11 8C8.79 8 7 9.79 7 12V36C7 38.21 8.79 40 11 40H37C39.21 40 41 38.21 41 36V12C41 9.79 39.21 8 37 8H11ZM11.5 12.5H16.5V17.5H11.5V12.5ZM20.5 12.5H36.5V17.5H20.5V12.5ZM11.5 21.5H16.5V26.5H11.5V21.5ZM20.5 21.5H36.5V26.5H20.5V21.5ZM11.5 30.5H16.5V35.5H11.5V30.5ZM20.5 30.5H36.5V35.5H20.5V30.5Z" fill="#6D28D9"></path>
                         </svg>
                     </div>
-                    <span class="mt-3 text-[13.5px] font-bold text-[#23578f] leading-[1.35]">
+                    <span class="mt-3.5 text-[14px] font-bold text-[#4c1d95] leading-[1.35]">
                         Sổ thống kê
                     </span>
                 </button>
 
                 <!-- Thẻ 4: Quản lý mẫu -->
-                <button type="button" id="home-card-templates" data-perm="templates" onclick="enterWorkspace('templates')" class="home-nav-card w-full h-[156px] sm:h-[162px] p-4 flex flex-col items-center justify-center text-center cursor-pointer group">
-                    <div class="w-12 h-12 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                        <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <button type="button" id="home-card-templates" data-perm="templates" onclick="enterWorkspace('templates')" class="home-nav-card home-nav-card--amber w-full h-[176px] sm:h-[186px] p-4 flex flex-col items-center justify-center text-center cursor-pointer group">
+                    <div class="w-[74px] h-[74px] rounded-2xl bg-gradient-to-br from-amber-500/15 to-orange-500/20 border border-amber-200/80 shadow-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                        <svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true">
                             <!-- Trang sách trái -->
-                            <path d="M7 11.5C7 9.84 8.34 8.5 10 8.5C14.8 8.5 19.4 9.85 22.6 12.1V38.8C19.4 36.7 14.8 35.5 10 35.5C8.34 35.5 7 34.16 7 32.5V11.5Z" fill="#4294F7"></path>
+                            <path d="M7 11.5C7 9.84 8.34 8.5 10 8.5C14.8 8.5 19.4 9.85 22.6 12.1V38.8C19.4 36.7 14.8 35.5 10 35.5C8.34 35.5 7 34.16 7 32.5V11.5Z" fill="#D97706"></path>
                             <!-- Trang sách phải -->
-                            <path d="M41 11.5C41 9.84 39.66 8.5 38 8.5C33.2 8.5 28.6 9.85 25.4 12.1V38.8C28.6 36.7 33.2 35.5 38 35.5C39.66 35.5 41 34.16 41 32.5V11.5Z" fill="#4294F7"></path>
+                            <path d="M41 11.5C41 9.84 39.66 8.5 38 8.5C33.2 8.5 28.6 9.85 25.4 12.1V38.8C28.6 36.7 33.2 35.5 38 35.5C39.66 35.5 41 34.16 41 32.5V11.5Z" fill="#F59E0B"></path>
                         </svg>
                     </div>
-                    <span class="mt-3 text-[13.5px] font-bold text-[#23578f] leading-[1.35]">
+                    <span class="mt-3.5 text-[14px] font-bold text-[#92400e] leading-[1.35]">
                         Quản lý mẫu
                     </span>
                 </button>
