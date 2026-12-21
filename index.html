@@ -2837,6 +2837,10 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                         <p class="text-xs text-slate-500 mt-0.5">Tự động ghi nhận mỗi khi in công văn. Hỗ trợ tìm kiếm nhanh, nạp lại để sửa và xuất bảng tổng hợp Excel.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-bulk-delete-stats" onclick="deleteSelectedStatRecords()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Xóa đã chọn (<span id="lbl-selected-stats-count">0</span>)</span>
+                        </button>
                         <button type="button" onclick="openManualStatModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
                             <i class="fa-solid fa-plus text-blue-600"></i>
                             <span>Thêm thủ công</span>
@@ -2883,6 +2887,9 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] border-b border-slate-200 whitespace-nowrap">
+                                <th class="p-3 font-bold text-center w-10">
+                                    <input type="checkbox" id="chk-stats-select-all" onchange="toggleSelectAllStats(this.checked)" class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 cursor-pointer" title="Chọn / Bỏ chọn tất cả dòng đang hiển thị">
+                                </th>
                                 <th class="p-3 font-bold text-center">STT</th>
                                 <th class="p-3 font-bold">Thời gian in</th>
                                 <th class="p-3 font-bold">Số CV đi</th>
@@ -4374,6 +4381,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             saveBaseModalScope: 'compose',
             customTemplates: [],
             printedStats: [],
+            selectedStatIds: new Set(),
             isSyncingCloud: false,
             gsConfig: {
                 webAppUrl: '',
@@ -8800,8 +8808,14 @@ ${cleanedWordPage2}
             const tbody = document.getElementById('stats-tbody');
             if (!tbody) return;
 
+            // Dọn các ID đã bị xóa khỏi tập đang chọn
+            const existingIds = new Set(appState.printedStats.map(r => r.id));
+            if (!(appState.selectedStatIds instanceof Set)) appState.selectedStatIds = new Set();
+            appState.selectedStatIds.forEach(id => { if (!existingIds.has(id)) appState.selectedStatIds.delete(id); });
+
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="14" class="p-8 text-center text-slate-400 font-medium">Không tìm thấy hồ sơ nào khớp với bộ lọc hiện tại.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="15" class="p-8 text-center text-slate-400 font-medium">Không tìm thấy hồ sơ nào khớp với bộ lọc hiện tại.</td></tr>`;
+                updateStatsSelectionToolbar(list);
                 return;
             }
 
@@ -8816,8 +8830,12 @@ ${cleanedWordPage2}
                         cloudBadge = '<div class="text-[10.5px] text-amber-600 font-semibold flex items-center gap-1 mt-0.5"><i class="fa-solid fa-clock"></i>Chờ đồng bộ</div>';
                     }
                 }
+                const isChecked = appState.selectedStatIds.has(r.id);
                 return `
-                <tr class="hover:bg-blue-50/50 transition">
+                <tr class="${isChecked ? 'bg-rose-50/70 hover:bg-rose-50' : 'hover:bg-blue-50/50'} transition">
+                    <td class="p-2.5 text-center">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectStatRow('${escHtml(r.id)}', this.checked)" class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 cursor-pointer" aria-label="Chọn bản ghi ${idx + 1}">
+                    </td>
                     <td class="p-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
                     <td class="p-2.5 whitespace-nowrap text-slate-600">
                         <div>${escHtml(r.printedAt)}</div>
@@ -8847,6 +8865,74 @@ ${cleanedWordPage2}
                 </tr>
                 `;
             }).join('');
+            updateStatsSelectionToolbar(list);
+        }
+
+        function updateStatsSelectionToolbar(filteredList) {
+            if (!(appState.selectedStatIds instanceof Set)) appState.selectedStatIds = new Set();
+            const list = Array.isArray(filteredList) ? filteredList : getFilteredStats();
+            const count = appState.selectedStatIds.size;
+            const btn = document.getElementById('btn-bulk-delete-stats');
+            const lbl = document.getElementById('lbl-selected-stats-count');
+            if (lbl) lbl.textContent = String(count);
+            if (btn) btn.classList.toggle('hidden', count === 0);
+
+            const chkAll = document.getElementById('chk-stats-select-all');
+            if (chkAll) {
+                if (list.length === 0) {
+                    chkAll.checked = false;
+                    chkAll.indeterminate = false;
+                } else {
+                    const selectedInView = list.filter(r => appState.selectedStatIds.has(r.id)).length;
+                    chkAll.checked = selectedInView === list.length;
+                    chkAll.indeterminate = selectedInView > 0 && selectedInView < list.length;
+                }
+            }
+        }
+
+        function toggleSelectStatRow(statId, checked) {
+            if (!(appState.selectedStatIds instanceof Set)) appState.selectedStatIds = new Set();
+            if (checked) appState.selectedStatIds.add(statId);
+            else appState.selectedStatIds.delete(statId);
+            renderStatsView();
+        }
+
+        function toggleSelectAllStats(checked) {
+            if (!(appState.selectedStatIds instanceof Set)) appState.selectedStatIds = new Set();
+            const list = getFilteredStats();
+            list.forEach(r => {
+                if (checked) appState.selectedStatIds.add(r.id);
+                else appState.selectedStatIds.delete(r.id);
+            });
+            renderStatsView();
+        }
+
+        function deleteSelectedStatRecords() {
+            if (!hasPermission('delete')) {
+                showToast('Tài khoản của bạn không có quyền xóa bản ghi thống kê!', 'warn');
+                return;
+            }
+            if (!(appState.selectedStatIds instanceof Set) || appState.selectedStatIds.size === 0) {
+                showToast('Vui lòng tích chọn ít nhất 1 hồ sơ để xóa.', 'warn');
+                return;
+            }
+            const idsToDelete = Array.from(appState.selectedStatIds);
+            const total = idsToDelete.length;
+            openConfirmModal(
+                `Xóa ${total} bản ghi thống kê`,
+                `Bạn có chắc muốn xóa ${total} dòng hồ sơ đã chọn khỏi Sổ thống kê (và trên Google Sheets nếu đang kết nối)?`,
+                () => {
+                    const delSet = new Set(idsToDelete);
+                    appState.printedStats = appState.printedStats.filter(r => !delSet.has(r.id));
+                    appState.selectedStatIds.clear();
+                    saveStatsToStorage();
+                    idsToDelete.forEach(id => deleteStatFromGSheets(id));
+                    populateStatMonthOptions();
+                    renderStatsView();
+                    closeConfirmModal();
+                    showToast(`Đã xóa ${total} bản ghi khỏi Sổ thống kê!`, 'info');
+                }
+            );
         }
 
         function loadStatRecordToCompose(statId) {
@@ -13132,6 +13218,9 @@ ${joinedBody}
             clearRbacAuditLog,
             renderRbacAdminPanel,
             saveGoogleOAuthClientId,
+            toggleSelectStatRow,
+            toggleSelectAllStats,
+            deleteSelectedStatRecords,
             startDragQrFootnote,
             moveQrFootnoteOffset,
             resetQrFootnoteOffset,
