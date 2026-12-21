@@ -437,6 +437,47 @@
             pointer-events: none;
             z-index: 15;
         }
+        /* Tay cầm kéo di chuyển đoạn ¹Lưu ý QR khi bật Sửa trên giấy */
+        .qr-drag-handle {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 9px;
+            margin-bottom: 4px;
+            border-radius: 999px;
+            background: #eff6ff;
+            border: 1px dashed #3b82f6;
+            color: #1d4ed8;
+            font-family: 'Inter', system-ui, sans-serif;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: ns-resize;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            transition: background 0.15s ease, box-shadow 0.15s ease;
+        }
+        .qr-drag-handle:hover {
+            background: #dbeafe;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
+        }
+        #a4-paper[contenteditable="true"] .qr-drag-handle {
+            display: inline-flex;
+        }
+        #a4-paper[contenteditable="true"] .qr-footnote-block {
+            transition: outline 0.12s ease, background-color 0.12s ease;
+            border-radius: 4px;
+        }
+        #a4-paper[contenteditable="true"] .qr-footnote-block:hover,
+        #a4-paper[contenteditable="true"] .qr-footnote-block.is-dragging-qr {
+            outline: 1.5px dashed #3b82f6;
+            outline-offset: 4px;
+            background-color: rgba(239, 246, 255, 0.35);
+        }
+        @media print {
+            .qr-drag-handle { display: none !important; }
+            #a4-paper .qr-footnote-block { outline: none !important; background-color: transparent !important; }
+        }
         @media print {
             #a4-paper.has-page-overflow::after,
             .uq-a4-sheet.has-page-overflow::after {
@@ -2466,6 +2507,15 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                                 <button type="button" onmousedown="event.preventDefault()" onclick="paperTuneLayout('compose', 'padVertMm', 1)" class="paper-stepper-btn" title="Tăng lề trên và lề dưới">+</button>
                                             </div>
                                         </div>
+
+                                        <div class="flex items-center gap-1">
+                                            <span class="text-[11px] font-bold text-blue-800">Vị trí Lưu ý:</span>
+                                            <div class="paper-stepper-group">
+                                                <button type="button" onmousedown="event.preventDefault()" onclick="moveQrFootnoteOffset(-4)" class="paper-stepper-btn" title="Đẩy đoạn Lưu ý lên trên 4pt"><i class="fa-solid fa-arrow-up text-[9px]"></i></button>
+                                                <button type="button" id="lbl-qr-offset-compose" onmousedown="event.preventDefault()" onclick="resetQrFootnoteOffset()" class="px-1.5 text-[11px] font-bold text-blue-800 min-w-[36px] text-center hover:bg-blue-50 rounded cursor-pointer" title="Bấm để đưa đoạn Lưu ý về vị trí mặc định">0pt</button>
+                                                <button type="button" onmousedown="event.preventDefault()" onclick="moveQrFootnoteOffset(4)" class="paper-stepper-btn" title="Kéo đoạn Lưu ý xuống dưới 4pt"><i class="fa-solid fa-arrow-down text-[9px]"></i></button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -4314,6 +4364,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             directEditA4: false,
             manualA4Edited: false,
             showQrNote: true,
+            qrOffsetPt: 0,
             useLandscapePage2: false,
             a4Zoom: 1,
             editingCustomTplId: null,
@@ -7220,14 +7271,18 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             // 5. Chân trang ¹Lưu ý tra cứu mã QR (dùng table 145pt cho đường gạch đầu dòng chuẩn Word)
             let qrFootnoteHtml = '';
             if (appState.showQrNote) {
+                const qrOffsetPt = Number(appState.qrOffsetPt || 0);
                 const topSpacingStyle = (!forWord && qrPos === 'bottom')
-                    ? 'margin-top: auto; padding-top: 20pt; margin-bottom: -7mm;'
-                    : 'margin-top: 34pt;';
-                const wordSpacer = (forWord && qrPos === 'bottom') ? '<div style="height:44pt;">&nbsp;</div>' : '';
+                    ? `margin-top: auto; padding-top: 20pt; margin-bottom: -7mm; position: relative; top: ${qrOffsetPt}pt;`
+                    : `margin-top: 34pt; position: relative; top: ${qrOffsetPt}pt;`;
+                const wordSpacerH = Math.max(0, 44 + Math.round(qrOffsetPt));
+                const wordSpacer = (forWord && qrPos === 'bottom') ? `<div style="height:${wordSpacerH}pt;">&nbsp;</div>` : '';
+                const qrDragHandleHtml = forWord ? '' : `<div class="qr-drag-handle no-print" contenteditable="false" onmousedown="startDragQrFootnote(event)" ontouchstart="startDragQrFootnote(event)" title="Giữ chuột kéo lên hoặc xuống để di chuyển đoạn Lưu ý"><i class="fa-solid fa-arrows-up-down"></i><span>Kéo lên / xuống để di chuyển đoạn Lưu ý</span></div>`;
                 const qrLineTable = `<table cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin:0 0 4pt 0;"><tr><td style="width:148pt; border-top:1pt solid #000000; font-size:1pt; line-height:1pt;">&nbsp;</td></tr></table>`;
                 qrFootnoteHtml = `
                     ${wordSpacer}
                     <div class="qr-footnote-block" style="${topSpacingStyle} font-family:'Times New Roman', Times, serif; font-size:11.5pt; line-height:1.38; text-align:justify; color:#000000;">
+                        ${qrDragHandleHtml}
                         ${qrLineTable}
                         <div>
                             <sup style="font-size:8.5pt; font-weight:bold;">1</sup><strong><u>Lưu ý</u>:</strong>
@@ -7784,6 +7839,81 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             document.body.classList.toggle('keep-red-print', !!checked);
         }
 
+        function updateQrOffsetLabel() {
+            const lbl = document.getElementById('lbl-qr-offset-compose');
+            if (!lbl) return;
+            const v = Math.round(Number(appState.qrOffsetPt || 0));
+            lbl.textContent = (v > 0 ? `+${v}pt` : `${v}pt`);
+        }
+
+        function applyQrOffsetToLiveDom() {
+            const paper = document.getElementById('a4-paper');
+            if (!paper) return;
+            const qrEl = paper.querySelector('.qr-footnote-block');
+            if (!qrEl) return;
+            const v = Math.round(Number(appState.qrOffsetPt || 0));
+            qrEl.style.position = 'relative';
+            qrEl.style.top = `${v}pt`;
+            updateQrOffsetLabel();
+            if (typeof updatePageHeightMeters === 'function') updatePageHeightMeters('compose');
+        }
+
+        function moveQrFootnoteOffset(deltaPt) {
+            const paper = document.getElementById('a4-paper');
+            if (!paper || !paper.querySelector('.qr-footnote-block')) {
+                showToast('Đoạn Lưu ý QR đang tắt hoặc không có trên trang.', 'warn');
+                return;
+            }
+            const next = Math.max(-260, Math.min(36, Math.round(Number(appState.qrOffsetPt || 0) + deltaPt)));
+            appState.qrOffsetPt = next;
+            appState.manualA4Edited = true;
+            const btnResync = document.getElementById('btn-resync-a4');
+            if (btnResync) btnResync.classList.remove('hidden');
+            applyQrOffsetToLiveDom();
+        }
+
+        function resetQrFootnoteOffset() {
+            appState.qrOffsetPt = 0;
+            applyQrOffsetToLiveDom();
+            showToast('Đã đưa đoạn Lưu ý QR về vị trí mặc định.', 'info');
+        }
+
+        function startDragQrFootnote(e) {
+            if (!appState.directEditA4) return;
+            const paper = document.getElementById('a4-paper');
+            const qrEl = paper ? paper.querySelector('.qr-footnote-block') : null;
+            if (!qrEl) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const startY = e.touches ? e.touches[0].clientY : e.clientY;
+            const startOffsetPt = Number(appState.qrOffsetPt || 0);
+            const zoom = Number(appState.a4Zoom || 1) || 1;
+            qrEl.classList.add('is-dragging-qr');
+
+            const onMove = (ev) => {
+                const curY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                const deltaPx = (curY - startY) / zoom;
+                const deltaPt = deltaPx * 0.75;
+                appState.qrOffsetPt = Math.max(-260, Math.min(36, Math.round(startOffsetPt + deltaPt)));
+                applyQrOffsetToLiveDom();
+            };
+            const onUp = () => {
+                qrEl.classList.remove('is-dragging-qr');
+                appState.manualA4Edited = true;
+                const btnResync = document.getElementById('btn-resync-a4');
+                if (btnResync) btnResync.classList.remove('hidden');
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onUp);
+                window.removeEventListener('touchmove', onMove);
+                window.removeEventListener('touchend', onUp);
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
         function toggleDirectEditOnA4() {
             appState.directEditA4 = !appState.directEditA4;
             updateBaseTemplateButtonsVisibility('compose');
@@ -7807,6 +7937,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                 lbl.textContent = 'Sửa trên giấy: BẬT';
                 appState.activePaperId = 'a4-paper';
                 updatePaperTuningLabels('compose');
+                updateQrOffsetLabel();
                 updatePageHeightMeters('compose');
                 paper.focus();
                 showToast('Đã mở thanh chỉnh sửa trực tiếp! Bôi đen chữ để đổi cỡ chữ, hoặc chỉnh giãn dòng & bảng ngay phía trên tờ giấy.', 'info');
@@ -7962,6 +8093,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
     @page { size: A4 portrait; margin: 0mm !important; }
     @page landscape_sheet { size: A4 landscape; margin: 0mm !important; }
     html, body { margin: 0; padding: 0; background: #e2e8f0; font-family: 'Times New Roman', Times, serif; }
+    .qr-drag-handle { display: none !important; }
     .print-bar { background: #0f172a; color: #fff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; font-family: system-ui, sans-serif; font-size: 13px; }
     .print-btn { background: #059669; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .print-sheet-portrait { margin: 18px auto; box-shadow: 0 10px 30px rgba(0,0,0,0.18); background: #fff; }
@@ -8005,7 +8137,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             const hasSavedDocTpl = !!getSavedBaseTemplateEntry('compose:' + appState.selectedTemplateId);
             const paperElForWord = document.getElementById('a4-paper');
             const innerPage1 = ((appState.manualA4Edited || hasSavedDocTpl) && paperElForWord && paperElForWord.innerHTML.trim())
-                ? paperElForWord.innerHTML.replace(/\bactive-edit-cell\b/g, '')
+                ? paperElForWord.innerHTML.replace(/\bactive-edit-cell\b/g, '').replace(/<div class="qr-drag-handle[\s\S]*?<\/div>/g, '')
                 : buildDocumentInnerHtml({ forceBlack: !keepRed, forWord: true });
 
             const cleanedWordPage1 = keepRed
@@ -13000,6 +13132,9 @@ ${joinedBody}
             clearRbacAuditLog,
             renderRbacAdminPanel,
             saveGoogleOAuthClientId,
+            startDragQrFootnote,
+            moveQrFootnoteOffset,
+            resetQrFootnoteOffset,
             openSaveBaseTemplateModal,
             closeSaveBaseTemplateModal,
             commitOverwriteBaseTemplate,
