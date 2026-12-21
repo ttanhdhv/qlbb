@@ -1449,9 +1449,28 @@
         <section id="tab-compose" class="block">
             <div class="flex flex-col xl:flex-row gap-5 items-start">
 
-                <!-- CỘT TRÁI: CHỌN MẪU & FORM NHẬP LIỆU (44%) -->
-                <div class="no-print w-full xl:w-[44%]">
-                    <div class="space-y-4">
+                <!-- CỘT TRÁI: CHỌN MẪU & FORM NHẬP LIỆU (44%) / KHAY CÔNG CỤ SỬA TRÊN GIẤY -->
+                <div id="compose-left-col" class="no-print w-full xl:w-[44%] transition-all duration-200">
+                    <!-- Khay công cụ Sửa trên giấy neo bên trái khi bật chế độ Sửa trên giấy -->
+                    <div id="compose-left-edit-dock" class="hidden sticky top-20 bg-white rounded-3xl p-4 shadow-md border-2 border-blue-200/90 space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-blue-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xs shadow-sm">
+                                    <i class="fa-solid fa-pen-nib"></i>
+                                </span>
+                                <div>
+                                    <div class="text-sm font-extrabold text-blue-950 leading-tight">Công cụ Sửa trên giấy</div>
+                                    <div class="text-[11px] text-slate-500">Bôi đen chữ hoặc đoạn văn trên trang A4 bên phải để chỉnh</div>
+                                </div>
+                            </div>
+                            <button type="button" onmousedown="event.preventDefault()" onclick="exitDirectEditMode('compose')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition shrink-0 cursor-pointer">
+                                <i class="fa-solid fa-xmark mr-1"></i>Tắt sửa
+                            </button>
+                        </div>
+                        <div id="compose-left-edit-slot" class="space-y-2.5"></div>
+                    </div>
+
+                    <div id="compose-left-form-wrap" class="space-y-4">
 
                         <!-- Banner báo đang nạp hồ sơ cũ từ Sổ thống kê -->
                         <div id="loaded-stat-banner" class="hidden items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
@@ -2440,6 +2459,20 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                             <option value="18">18pt</option>
                                         </select>
                                         <button type="button" onmousedown="event.preventDefault()" onclick="paperChangeSelectionFontSize(0.5, 'compose')" class="paper-fmt-btn !px-2" title="Tăng cỡ chữ vùng đang bôi đen (+0.5pt)">A+</button>
+
+                                        <div class="h-4 w-px bg-blue-200 mx-0.5"></div>
+
+                                        <select id="sel-direct-lh-compose" onchange="paperApplyExactSelectionLineHeight(this.value, 'compose')" class="h-7 px-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-bold text-blue-900 outline-none cursor-pointer" title="Chọn mức giãn dòng cho vùng đang bôi đen">
+                                            <option value="">Giãn dòng...</option>
+                                            <option value="1.0">1.00 (Khít)</option>
+                                            <option value="1.15">1.15</option>
+                                            <option value="1.25">1.25</option>
+                                            <option value="1.35">1.35</option>
+                                            <option value="1.42">1.42 (Chuẩn)</option>
+                                            <option value="1.5">1.50 (Thoáng)</option>
+                                            <option value="1.75">1.75</option>
+                                            <option value="2.0">2.00 (Rộng)</option>
+                                        </select>
 
                                         <div class="h-4 w-px bg-blue-200 mx-0.5"></div>
 
@@ -6997,7 +7030,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
 
             // 2. Dòng Kính gửi (Chỉ dành cho Mẫu 1..6 & Mẫu tự nạp; Mẫu 7 là Giấy xác nhận không có Kính gửi)
             const kinhGuiHtml = isGiayXacNhan ? '' : `
-                <p style="margin: 18pt 0 16pt 0; text-indent: 36pt; font-size: ${fontSize}; line-height: 1.42; text-align: left;">
+                <p style="margin: 18pt 0 16pt 0; text-indent: 0; font-size: 14pt; line-height: 1.42; text-align: center;">
                     Kính gửi: ${wrapRed(kinhGui, '..................................................', boldKg, 'hdr_kinh_gui')}
                 </p>
             `;
@@ -7934,25 +7967,63 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             paper.setAttribute('contenteditable', appState.directEditA4 ? 'true' : 'false');
             if (paperLp2) paperLp2.setAttribute('contenteditable', appState.directEditA4 ? 'true' : 'false');
             const tb = document.getElementById('compose-direct-edit-toolbar');
-            if (tb) tb.classList.toggle('hidden', !appState.directEditA4);
             const stickyCard = document.getElementById('compose-sticky-card');
-            if (stickyCard) {
-                stickyCard.classList.toggle('is-transparent-edit', appState.directEditA4);
-                if (!appState.directEditA4) stickyCard.classList.remove('compact-top-rows');
-            }
+            const leftCol = document.getElementById('compose-left-col');
+            const leftFormWrap = document.getElementById('compose-left-form-wrap');
+            const leftEditDock = document.getElementById('compose-left-edit-dock');
+            const leftEditSlot = document.getElementById('compose-left-edit-slot');
+            const previewPane = document.getElementById('preview-pane');
+
             if (appState.directEditA4) {
+                if (tb && leftEditSlot) {
+                    leftEditSlot.appendChild(tb);
+                    tb.classList.remove('hidden');
+                }
+                if (leftFormWrap) leftFormWrap.classList.add('hidden');
+                if (leftEditDock) leftEditDock.classList.remove('hidden');
+                if (leftCol) {
+                    leftCol.classList.remove('xl:w-[44%]');
+                    leftCol.classList.add('xl:w-[34%]');
+                }
+                if (previewPane) {
+                    previewPane.classList.remove('xl:w-[56%]');
+                    previewPane.classList.add('xl:w-[66%]');
+                }
+                if (stickyCard) {
+                    stickyCard.classList.remove('sticky', 'top-20', 'is-transparent-edit', 'compact-top-rows');
+                }
                 btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-blue-600 bg-blue-600 text-white shadow-sm transition flex items-center gap-1.5';
                 lbl.textContent = 'Sửa trên giấy: BẬT';
                 appState.activePaperId = 'a4-paper';
                 updatePaperTuningLabels('compose');
                 updateQrOffsetLabel();
                 updatePageHeightMeters('compose');
+                if (typeof applyA4Zoom === 'function') applyA4Zoom();
                 paper.focus();
-                showToast('Đã mở thanh chỉnh sửa trực tiếp! Bôi đen chữ để đổi cỡ chữ, hoặc chỉnh giãn dòng & bảng ngay phía trên tờ giấy.', 'info');
+                showToast('Đã chuyển bộ công cụ Sửa trên giấy sang cột trái để trang A4 thoáng và dễ nhìn hơn!', 'info');
             } else {
+                if (tb && stickyCard) {
+                    stickyCard.appendChild(tb);
+                    tb.classList.add('hidden');
+                }
+                if (leftEditDock) leftEditDock.classList.add('hidden');
+                if (leftFormWrap) leftFormWrap.classList.remove('hidden');
+                if (leftCol) {
+                    leftCol.classList.remove('xl:w-[34%]');
+                    leftCol.classList.add('xl:w-[44%]');
+                }
+                if (previewPane) {
+                    previewPane.classList.remove('xl:w-[66%]');
+                    previewPane.classList.add('xl:w-[56%]');
+                }
+                if (stickyCard) {
+                    stickyCard.classList.add('sticky', 'top-20');
+                    stickyCard.classList.remove('is-transparent-edit', 'compact-top-rows');
+                }
                 clearActiveTableCellHighlight();
                 btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5';
                 lbl.textContent = 'Sửa trên giấy: TẮT';
+                if (typeof applyA4Zoom === 'function') applyA4Zoom();
             }
         }
 
@@ -10296,7 +10367,7 @@ ${cleanedWordPage2}
                 <div style="text-align:center; margin: 4pt 0 6pt 0;">
                     <div style="font-size:15pt; font-weight:bold; text-transform:uppercase; line-height:1.28;">GIẤY ỦY QUYỀN</div>
                     <div style="font-size:12.5pt; font-style:italic; line-height:1.32;">(V/v thực hiện công tác cấp phát văn bằng, chứng chỉ)</div>
-                    <div style="font-size:13pt; line-height:1.38; margin-top:4pt;"><strong>Kính gửi:</strong> <span data-slot="uq_kinh_gui">${escHtml(kinhGui)}</span></div>
+                    <div style="font-size:14pt; line-height:1.38; margin-top:6pt; text-align:center;"><strong>Kính gửi:</strong> <span data-slot="uq_kinh_gui">${escHtml(kinhGui)}</span></div>
                 </div>
 
                 <div style="${secTitleStyle}">I. BÊN ỦY QUYỀN (Bên A):</div>
@@ -11832,6 +11903,35 @@ ${joinedBody}
             if (scope === 'uq' && appState.uqDirectEditA4) toggleDirectEditOnUqA4();
         }
 
+        function paperApplyExactSelectionLineHeight(val, scope) {
+            const lh = parseFloat(val);
+            const selEl = document.getElementById(`sel-direct-lh-${scope}`);
+            if (isNaN(lh) || lh < 0.8 || lh > 3.0) {
+                if (selEl) selEl.value = '';
+                return;
+            }
+            const paper = restorePaperSelectionIfNeeded(scope);
+            if (!paper) return;
+            const sel = window.getSelection();
+            const range = (sel && sel.rangeCount > 0) ? sel.getRangeAt(0) : appState.paperSelectionRange;
+            const blocks = range ? getSelectedLeafBlocks(paper, range) : [];
+            if (blocks.length === 0) {
+                showToast('Hãy bôi đen đoạn văn hoặc đặt con trỏ vào vùng cần chỉnh giãn dòng!', 'info');
+                if (selEl) selEl.value = '';
+                return;
+            }
+            const formatted = lh.toFixed(2);
+            blocks.forEach(blk => {
+                blk.style.lineHeight = formatted;
+            });
+            const lbl = document.getElementById(`lbl-tune-lh-${scope}`);
+            if (lbl) lbl.textContent = formatted;
+            if (selEl) selEl.value = '';
+            markScopeManualEdited(scope);
+            if (scope === 'compose') applyA4Zoom(); else applyUqA4Zoom();
+            showToast(`Đã chỉnh giãn dòng vùng bôi đen thành ${formatted}.`, 'info');
+        }
+
         function paperTuneLayout(scope, prop, delta) {
             const paper = restorePaperSelectionIfNeeded(scope);
             if (!paper) return;
@@ -11864,7 +11964,7 @@ ${joinedBody}
                     const fsPx = parseFloat(cs.fontSize) || 16;
                     const lhPx = parseFloat(cs.lineHeight);
                     const curRatio = (!isNaN(lhPx) && lhPx > 0) ? (lhPx / fsPx) : (parseFloat(blk.style.lineHeight) || 1.25);
-                    const nextRatio = Math.max(0.95, Math.min(2.2, Math.round((curRatio + delta) * 100) / 100));
+                    const nextRatio = Math.max(0.9, Math.min(2.5, Math.round((curRatio + delta) * 100) / 100));
                     blk.style.lineHeight = nextRatio.toFixed(2);
                     lastLh = nextRatio;
                 });
@@ -13218,6 +13318,7 @@ ${joinedBody}
             clearRbacAuditLog,
             renderRbacAdminPanel,
             saveGoogleOAuthClientId,
+            paperApplyExactSelectionLineHeight,
             toggleSelectStatRow,
             toggleSelectAllStats,
             deleteSelectedStatRecords,
