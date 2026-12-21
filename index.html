@@ -880,6 +880,71 @@
     </div>
 
     <!-- Hộp thoại Thêm bản ghi Thống kê thủ công -->
+    <!-- Modal Thùng rác (Khôi phục / Xóa vĩnh viễn hồ sơ đã xóa) -->
+    <div id="trash-modal" class="no-print fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-5xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-300 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-trash-can-arrow-up"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm sm:text-base font-extrabold tracking-tight">Thùng rác — Hồ sơ đã xóa</h3>
+                            <span id="badge-trash-modal-count" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white">0</span>
+                        </div>
+                        <p class="text-[11.5px] text-slate-300 mt-0.5">Các công văn &amp; hồ sơ ủy quyền bị xóa sẽ được lưu tạm tại đây để bạn khôi phục khi cần.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTrashModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer" title="Đóng thùng rác">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+                    <div class="relative flex-1 min-w-[200px] max-w-xs">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="trash-search-q" oninput="renderTrashModal()" placeholder="Tìm Họ tên, Cơ quan, Lý do xóa..." class="ui-input !pl-8 !py-1.5 text-xs">
+                    </div>
+                    <div class="inline-flex items-center bg-white border border-slate-200 rounded-xl p-0.5 text-xs font-bold">
+                        <button type="button" id="btn-trash-filter-all" onclick="setTrashFilterType('all')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white transition cursor-pointer">Tất cả</button>
+                        <button type="button" id="btn-trash-filter-stat" onclick="setTrashFilterType('stat')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">Công văn xác minh</button>
+                        <button type="button" id="btn-trash-filter-uq" onclick="setTrashFilterType('uq_stat')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer">Ủy quyền</button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-trash-restore-all" onclick="restoreAllTrashItems()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Khôi phục tất cả</span>
+                    </button>
+                    <button type="button" id="btn-trash-empty-all" onclick="emptyTrashBin()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-fire"></i>
+                        <span>Dọn sạch thùng rác</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5 bg-white">
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[10.5px] border-b border-slate-200 whitespace-nowrap">
+                                <th class="p-2.5 font-bold">Thời gian xóa &amp; Lý do</th>
+                                <th class="p-2.5 font-bold">Phân loại</th>
+                                <th class="p-2.5 font-bold">Người được xác minh / Nhận</th>
+                                <th class="p-2.5 font-bold">Cơ quan / Đơn vị</th>
+                                <th class="p-2.5 font-bold">Thông tin văn bản</th>
+                                <th class="p-2.5 font-bold text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trash-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="manual-stat-modal" class="no-print fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1382,6 +1447,11 @@
                         <i class="fa-solid fa-users-gear text-violet-600"></i>
                         <span>Phân quyền</span>
                         <span id="badge-rbac-count" class="px-1.5 py-0.2 rounded-full text-[10.5px] font-extrabold bg-indigo-100/90 text-indigo-700">2</span>
+                    </button>
+                    <button type="button" id="btn-open-trash-nav" onclick="openTrashModal()" class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer" title="Mở Thùng rác để xem hoặc khôi phục hồ sơ đã xóa">
+                        <i class="fa-solid fa-trash-can text-rose-500"></i>
+                        <span>Thùng rác</span>
+                        <span id="badge-trash-nav" class="px-1.5 py-0.2 rounded-full text-[10.5px] font-extrabold bg-rose-100 text-rose-700">0</span>
                     </button>
                 </nav>
             </div>
@@ -2874,6 +2944,11 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                             <i class="fa-solid fa-trash-can"></i>
                             <span>Xóa đã chọn (<span id="lbl-selected-stats-count">0</span>)</span>
                         </button>
+                        <button type="button" id="btn-open-trash-stats" onclick="openTrashModal('stat')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Xem và khôi phục công văn đã xóa">
+                            <i class="fa-solid fa-trash-can-arrow-up"></i>
+                            <span>Thùng rác</span>
+                            <span id="badge-trash-stats" class="px-1.5 py-0.2 rounded-full text-[10.5px] font-extrabold bg-rose-600 text-white">0</span>
+                        </button>
                         <button type="button" onclick="openManualStatModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
                             <i class="fa-solid fa-plus text-blue-600"></i>
                             <span>Thêm thủ công</span>
@@ -2885,6 +2960,36 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                         <button type="button" onclick="exportStatsToCsv()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1.5">
                             <i class="fa-solid fa-file-csv"></i>
                             <span>Xuất CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cảnh báo & Gợi ý xử lý công văn trùng nhau -->
+                <div id="stats-duplicate-banner" class="hidden rounded-2xl bg-amber-50/95 border border-amber-300/90 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-2xs">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center text-base shrink-0 mt-0.5">
+                            <i class="fa-solid fa-clone"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="stats-dup-title" class="text-xs sm:text-sm font-extrabold text-amber-950">Phát hiện công văn trùng nhau</span>
+                                <span id="stats-dup-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-200/90 text-amber-900">0 bản cũ</span>
+                            </div>
+                            <p id="stats-dup-desc" class="text-xs text-amber-800/90 mt-0.5">Hệ thống tự động giữ lại phiên bản in mới nhất của từng nhóm trùng và gợi ý xóa các bản in trước đó.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" id="btn-toggle-dup-filter" onclick="toggleStatDuplicateFilter()" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100/70 text-amber-900 border border-amber-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-filter"></i>
+                            <span id="lbl-toggle-dup-filter">Chỉ xem dòng trùng</span>
+                        </button>
+                        <button type="button" id="btn-select-older-dups" onclick="selectOlderDuplicateStats()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span id="lbl-select-older-dups">Tích chọn bản cũ</span>
+                        </button>
+                        <button type="button" id="btn-delete-older-dups" onclick="deleteOlderDuplicateStats()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-broom"></i>
+                            <span id="lbl-delete-older-dups">Xóa bản cũ, giữ mới nhất</span>
                         </button>
                     </div>
                 </div>
@@ -3638,6 +3743,11 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                 <i class="fa-solid fa-rotate"></i>
                                 <span>Đồng bộ Sheets</span>
                             </button>
+                            <button type="button" id="btn-open-trash-uq" onclick="openTrashModal('uq_stat')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Xem và khôi phục hồ sơ ủy quyền đã xóa">
+                                <i class="fa-solid fa-trash-can-arrow-up"></i>
+                                <span>Thùng rác</span>
+                                <span id="badge-trash-uq" class="px-1.5 py-0.2 rounded-full text-[10.5px] font-extrabold bg-rose-600 text-white">0</span>
+                            </button>
                             <button type="button" onclick="openManualUqStatModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-plus text-blue-600"></i>
                                 <span>Thêm thủ công</span>
@@ -4028,6 +4138,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
         const LS_DIPLOMA_SIGNERS = 'dhv_ctnh_diploma_signers_v1';
         const LS_UQ_PRINTED_STATS = 'dhv_ctnh_uq_printed_stats_v1';
         const LS_SAVED_BASE_TEMPLATES = 'dhv_ctnh_saved_base_templates_v1';
+        const LS_TRASH_BIN = 'dhv_ctnh_trash_bin_v1';
         const IDB_NAME = 'dhv_ctnh_permanent_db_v1';
         const IDB_STORE = 'kv_store';
 
@@ -4415,6 +4526,9 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             customTemplates: [],
             printedStats: [],
             selectedStatIds: new Set(),
+            statFilterDuplicatesOnly: false,
+            trashBin: [],
+            trashFilterType: 'all',
             isSyncingCloud: false,
             gsConfig: {
                 webAppUrl: '',
@@ -4547,6 +4661,10 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                 appState.printedStats = [];
             }
             saveStatsToStorage();
+
+            const savedTrash = persistentStore.getSync(LS_TRASH_BIN, false);
+            appState.trashBin = Array.isArray(savedTrash) ? savedTrash : [];
+            saveTrashToStorage();
 
             renderQuickTplButtons();
             rebuildTemplateSelector();
@@ -4810,17 +4928,32 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             updateHeaderBadges();
         }
 
+        function saveTrashToStorage() {
+            if (!Array.isArray(appState.trashBin)) appState.trashBin = [];
+            persistentStore.setSyncAndAsync(LS_TRASH_BIN, appState.trashBin, false);
+            updateHeaderBadges();
+        }
+
         function updateHeaderBadges() {
             const bTpl = document.getElementById('badge-custom-tpl');
             const bStat = document.getElementById('badge-stats-count');
             const bAuth = document.getElementById('badge-auth-count');
             const bUqSub = document.getElementById('badge-uq-stats-sub');
             const bJumpUq = document.getElementById('badge-jump-uq-stats');
+            const trashLen = Array.isArray(appState.trashBin) ? appState.trashBin.length : 0;
+            const bTrashNav = document.getElementById('badge-trash-nav');
+            const bTrashStats = document.getElementById('badge-trash-stats');
+            const bTrashUq = document.getElementById('badge-trash-uq');
+            const bTrashModal = document.getElementById('badge-trash-modal-count');
             if (bTpl) bTpl.textContent = String(BUILTIN_TEMPLATES.length + appState.customTemplates.length);
             if (bStat) bStat.textContent = String(appState.printedStats.length);
             if (bAuth) bAuth.textContent = String(appState.uqPrintedStats.length);
             if (bUqSub) bUqSub.textContent = String(appState.uqPrintedStats.length);
             if (bJumpUq) bJumpUq.textContent = String(appState.uqPrintedStats.length);
+            if (bTrashNav) bTrashNav.textContent = String(trashLen);
+            if (bTrashStats) bTrashStats.textContent = String(trashLen);
+            if (bTrashUq) bTrashUq.textContent = String(trashLen);
+            if (bTrashModal) bTrashModal.textContent = String(trashLen);
         }
 
         // ==============================================================
@@ -8837,19 +8970,188 @@ ${cleanedWordPage2}
             if (months.includes(cur)) sel.value = cur;
         }
 
+        function normalizeStatDupText(val) {
+            return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function getStatDuplicateKey(rec) {
+            const kinhGui = normalizeStatDupText(rec?.kinhGui);
+            const hoTen = normalizeStatDupText(rec?.hoTen);
+            const cvDen = normalizeStatDupText(rec?.cvDen);
+            const nganh = normalizeStatDupText(rec?.nganh);
+            const soHieu = normalizeStatDupText(rec?.soHieu);
+            if (!hoTen && !(kinhGui && cvDen)) return '';
+            if (cvDen) {
+                return `cv|${kinhGui}|${hoTen}|${cvDen}`;
+            }
+            return `nocv|${kinhGui}|${hoTen}|${nganh}|${soHieu}`;
+        }
+
+        function parseStatRecordOrderScore(rec, idx) {
+            let printedMs = 0;
+            const raw = String(rec?.printedAt || '').trim();
+            const m = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+            if (m) {
+                const d = parseInt(m[1], 10);
+                const mo = parseInt(m[2], 10) - 1;
+                const y = parseInt(m[3], 10);
+                const hh = m[4] ? parseInt(m[4], 10) : 0;
+                const mm = m[5] ? parseInt(m[5], 10) : 0;
+                const ss = m[6] ? parseInt(m[6], 10) : 0;
+                printedMs = new Date(y, mo, d, hh, mm, ss).getTime() || 0;
+            }
+            let idMs = 0;
+            const idMatch = String(rec?.id || '').match(/(\d{12,15})/);
+            if (idMatch) idMs = parseInt(idMatch[1], 10) || 0;
+            return { printedMs, idMs, idx };
+        }
+
+        function analyzeStatDuplicates(records) {
+            const list = Array.isArray(records) ? records : appState.printedStats;
+            const buckets = new Map();
+            list.forEach((rec, idx) => {
+                const key = getStatDuplicateKey(rec);
+                if (!key) return;
+                if (!buckets.has(key)) buckets.set(key, []);
+                buckets.get(key).push({ rec, score: parseStatRecordOrderScore(rec, idx) });
+            });
+
+            const groups = [];
+            const metaById = new Map();
+            const olderIds = [];
+            const dupIds = new Set();
+
+            buckets.forEach((items, key) => {
+                if (items.length < 2) return;
+                items.sort((a, b) => {
+                    if (b.score.printedMs !== a.score.printedMs) return b.score.printedMs - a.score.printedMs;
+                    if (b.score.idMs !== a.score.idMs) return b.score.idMs - a.score.idMs;
+                    return a.score.idx - b.score.idx;
+                });
+                const groupNum = groups.length + 1;
+                const latest = items[0].rec;
+                const older = items.slice(1).map(x => x.rec);
+                groups.push({ groupNum, key, latest, older, total: items.length });
+                metaById.set(latest.id, { groupNum, isLatest: true, total: items.length });
+                dupIds.add(latest.id);
+                older.forEach(o => {
+                    metaById.set(o.id, { groupNum, isLatest: false, total: items.length });
+                    dupIds.add(o.id);
+                    olderIds.push(o.id);
+                });
+            });
+
+            return { groups, metaById, olderIds, dupIds };
+        }
+
+        function updateStatsDuplicateBanner(dupInfo) {
+            const banner = document.getElementById('stats-duplicate-banner');
+            if (!banner) return;
+            const groupCount = dupInfo.groups.length;
+            const olderCount = dupInfo.olderIds.length;
+            if (groupCount === 0 || olderCount === 0) {
+                banner.classList.add('hidden');
+                if (appState.statFilterDuplicatesOnly) {
+                    appState.statFilterDuplicatesOnly = false;
+                }
+                return;
+            }
+            banner.classList.remove('hidden');
+            const titleEl = document.getElementById('stats-dup-title');
+            const badgeEl = document.getElementById('stats-dup-badge');
+            const lblSelect = document.getElementById('lbl-select-older-dups');
+            const lblDelete = document.getElementById('lbl-delete-older-dups');
+            const btnFilter = document.getElementById('btn-toggle-dup-filter');
+            const lblFilter = document.getElementById('lbl-toggle-dup-filter');
+
+            if (titleEl) titleEl.textContent = `Phát hiện ${groupCount} nhóm công văn trùng nhau`;
+            if (badgeEl) badgeEl.textContent = `${olderCount} bản cũ có thể xóa`;
+            if (lblSelect) lblSelect.textContent = `Tích chọn ${olderCount} bản cũ`;
+            if (lblDelete) lblDelete.textContent = `Xóa ${olderCount} bản cũ, giữ mới nhất`;
+            if (lblFilter) {
+                lblFilter.textContent = appState.statFilterDuplicatesOnly
+                    ? 'Đang lọc dòng trùng (Tắt)'
+                    : `Chỉ xem ${dupInfo.dupIds.size} dòng trùng`;
+            }
+            if (btnFilter) {
+                btnFilter.classList.toggle('bg-amber-600', !!appState.statFilterDuplicatesOnly);
+                btnFilter.classList.toggle('text-white', !!appState.statFilterDuplicatesOnly);
+                btnFilter.classList.toggle('border-amber-600', !!appState.statFilterDuplicatesOnly);
+                btnFilter.classList.toggle('bg-white', !appState.statFilterDuplicatesOnly);
+                btnFilter.classList.toggle('text-amber-900', !appState.statFilterDuplicatesOnly);
+                btnFilter.classList.toggle('border-amber-300', !appState.statFilterDuplicatesOnly);
+            }
+        }
+
+        function toggleStatDuplicateFilter() {
+            appState.statFilterDuplicatesOnly = !appState.statFilterDuplicatesOnly;
+            renderStatsView();
+        }
+
+        function selectOlderDuplicateStats() {
+            const dupInfo = analyzeStatDuplicates(appState.printedStats);
+            if (dupInfo.olderIds.length === 0) {
+                showToast('Hiện không có công văn trùng nhau nào trong Sổ thống kê.', 'info');
+                return;
+            }
+            if (!(appState.selectedStatIds instanceof Set)) appState.selectedStatIds = new Set();
+            dupInfo.olderIds.forEach(id => appState.selectedStatIds.add(id));
+            renderStatsView();
+            showToast(`Đã tích chọn ${dupInfo.olderIds.length} bản ghi trùng cũ (giữ nguyên các bản mới nhất).`, 'info');
+        }
+
+        function deleteOlderDuplicateStats() {
+            if (!hasPermission('delete')) {
+                showToast('Tài khoản của bạn không có quyền xóa bản ghi thống kê!', 'warn');
+                return;
+            }
+            const dupInfo = analyzeStatDuplicates(appState.printedStats);
+            if (dupInfo.olderIds.length === 0) {
+                showToast('Không có công văn trùng nhau cần xóa.', 'info');
+                return;
+            }
+            const totalOlder = dupInfo.olderIds.length;
+            const totalGroups = dupInfo.groups.length;
+            openConfirmModal(
+                `Xóa ${totalOlder} bản công văn trùng cũ`,
+                `Phát hiện ${totalGroups} nhóm công văn trùng nhau. Hệ thống sẽ xóa ${totalOlder} bản in cũ hơn và giữ lại đúng phiên bản mới nhất của từng nhóm (đồng bộ xóa trên Google Sheets nếu đang kết nối). Bạn có muốn tiếp tục?`,
+                () => {
+                    const delSet = new Set(dupInfo.olderIds);
+                    const removed = appState.printedStats.filter(r => delSet.has(r.id));
+                    moveItemsToTrash('stat', removed, 'Dọn bản trùng cũ');
+                    appState.printedStats = appState.printedStats.filter(r => !delSet.has(r.id));
+                    if (appState.selectedStatIds instanceof Set) {
+                        dupInfo.olderIds.forEach(id => appState.selectedStatIds.delete(id));
+                    }
+                    appState.statFilterDuplicatesOnly = false;
+                    saveStatsToStorage();
+                    dupInfo.olderIds.forEach(id => deleteStatFromGSheets(id));
+                    populateStatMonthOptions();
+                    renderStatsView();
+                    closeConfirmModal();
+                    showToast(`Đã chuyển ${totalOlder} bản trùng cũ vào Thùng rác và giữ lại bản mới nhất!`, 'success');
+                }
+            );
+        }
+
         function clearStatFilters() {
             document.getElementById('stat-search-q').value = '';
             document.getElementById('stat-filter-month').value = '';
             document.getElementById('stat-filter-type').value = '';
+            appState.statFilterDuplicatesOnly = false;
             renderStatsView();
         }
 
-        function getFilteredStats() {
+        function getFilteredStats(dupInfoOpt) {
             const q = (document.getElementById('stat-search-q')?.value || '').trim().toLowerCase();
             const m = document.getElementById('stat-filter-month')?.value || '';
             const t = document.getElementById('stat-filter-type')?.value || '';
+            const dupIds = appState.statFilterDuplicatesOnly
+                ? (dupInfoOpt || analyzeStatDuplicates(appState.printedStats)).dupIds
+                : null;
 
             return appState.printedStats.filter(r => {
+                if (dupIds && !dupIds.has(r.id)) return false;
                 if (m && r.monthKey !== m) return false;
                 if (t && r.phanLoai !== t) return false;
                 if (q) {
@@ -8861,7 +9163,9 @@ ${cleanedWordPage2}
         }
 
         function renderStatsView() {
-            const list = getFilteredStats();
+            const dupInfo = analyzeStatDuplicates(appState.printedStats);
+            updateStatsDuplicateBanner(dupInfo);
+            const list = getFilteredStats(dupInfo);
             const now = new Date();
             const curMonthKey = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
 
@@ -8901,9 +9205,21 @@ ${cleanedWordPage2}
                         cloudBadge = '<div class="text-[10.5px] text-amber-600 font-semibold flex items-center gap-1 mt-0.5"><i class="fa-solid fa-clock"></i>Chờ đồng bộ</div>';
                     }
                 }
+                const dupMeta = dupInfo.metaById.get(r.id);
+                let dupBadge = '';
+                if (dupMeta) {
+                    if (dupMeta.isLatest) {
+                        dupBadge = `<div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check"></i>Trùng #${dupMeta.groupNum} • Mới nhất (Giữ)</div>`;
+                    } else {
+                        dupBadge = `<div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300"><i class="fa-solid fa-triangle-exclamation"></i>Trùng #${dupMeta.groupNum} • Bản cũ (Gợi ý xóa)</div>`;
+                    }
+                }
                 const isChecked = appState.selectedStatIds.has(r.id);
+                const rowCls = isChecked
+                    ? 'bg-rose-50/70 hover:bg-rose-50'
+                    : (dupMeta && !dupMeta.isLatest ? 'bg-amber-50/55 hover:bg-amber-50/90' : 'hover:bg-blue-50/50');
                 return `
-                <tr class="${isChecked ? 'bg-rose-50/70 hover:bg-rose-50' : 'hover:bg-blue-50/50'} transition">
+                <tr class="${rowCls} transition">
                     <td class="p-2.5 text-center">
                         <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectStatRow('${escHtml(r.id)}', this.checked)" class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 cursor-pointer" aria-label="Chọn bản ghi ${idx + 1}">
                     </td>
@@ -8911,6 +9227,7 @@ ${cleanedWordPage2}
                     <td class="p-2.5 whitespace-nowrap text-slate-600">
                         <div>${escHtml(r.printedAt)}</div>
                         ${cloudBadge}
+                        ${dupBadge}
                     </td>
                     <td class="p-2.5 whitespace-nowrap font-semibold text-blue-900">${escHtml(r.soCvDi)}</td>
                     <td class="p-2.5 whitespace-nowrap">${escHtml(r.ngayCvDi)}</td>
@@ -8994,6 +9311,8 @@ ${cleanedWordPage2}
                 `Bạn có chắc muốn xóa ${total} dòng hồ sơ đã chọn khỏi Sổ thống kê (và trên Google Sheets nếu đang kết nối)?`,
                 () => {
                     const delSet = new Set(idsToDelete);
+                    const removed = appState.printedStats.filter(r => delSet.has(r.id));
+                    moveItemsToTrash('stat', removed, 'Xóa nhiều dòng');
                     appState.printedStats = appState.printedStats.filter(r => !delSet.has(r.id));
                     appState.selectedStatIds.clear();
                     saveStatsToStorage();
@@ -9001,7 +9320,7 @@ ${cleanedWordPage2}
                     populateStatMonthOptions();
                     renderStatsView();
                     closeConfirmModal();
-                    showToast(`Đã xóa ${total} bản ghi khỏi Sổ thống kê!`, 'info');
+                    showToast(`Đã chuyển ${total} bản ghi vào Thùng rác (có thể khôi phục)!`, 'info');
                 }
             );
         }
@@ -9055,15 +9374,282 @@ ${cleanedWordPage2}
                 showToast('Tài khoản của bạn không có quyền xóa bản ghi thống kê!', 'warn');
                 return;
             }
-            openConfirmModal('Xóa bản ghi thống kê', 'Bạn có chắc muốn xóa dòng hồ sơ này khỏi Sổ thống kê (và trên Google Sheets nếu đang kết nối)?', () => {
+            openConfirmModal('Chuyển bản ghi vào Thùng rác', 'Dòng hồ sơ này sẽ được chuyển vào Thùng rác (có thể khôi phục lại bất cứ lúc nào) và gỡ khỏi Sổ thống kê hiện tại. Bạn có muốn tiếp tục?', () => {
+                const target = appState.printedStats.find(r => r.id === statId);
+                if (target) moveItemsToTrash('stat', [target], 'Xóa thủ công');
                 appState.printedStats = appState.printedStats.filter(r => r.id !== statId);
                 saveStatsToStorage();
                 deleteStatFromGSheets(statId);
                 populateStatMonthOptions();
                 renderStatsView();
                 closeConfirmModal();
-                showToast('Đã xóa bản ghi khỏi Sổ thống kê!', 'info');
+                showToast('Đã chuyển bản ghi vào Thùng rác (có thể khôi phục)!', 'info');
             });
+        }
+
+        // =====================================================================
+        // THÙNG RÁC (LƯU TẠM HỒ SƠ ĐÃ XÓA, KHÔI PHỤC & XÓA VĨNH VIỄN)
+        // =====================================================================
+        function moveItemsToTrash(type, records, reason) {
+            if (!Array.isArray(records) || records.length === 0) return;
+            if (!Array.isArray(appState.trashBin)) appState.trashBin = [];
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const deletedAt = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const deletedBy = (typeof authState !== 'undefined' && authState?.currentUser?.email) ? authState.currentUser.email : '';
+            const entries = records.map((rec, idx) => ({
+                trashId: `TR_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+                type: type === 'uq_stat' ? 'uq_stat' : 'stat',
+                deletedAt,
+                deletedBy,
+                reason: reason || 'Xóa thủ công',
+                record: JSON.parse(JSON.stringify(rec))
+            }));
+            appState.trashBin = entries.concat(appState.trashBin).slice(0, 300);
+            saveTrashToStorage();
+        }
+
+        function openTrashModal(initialType) {
+            if (initialType === 'stat' || initialType === 'uq_stat' || initialType === 'all') {
+                appState.trashFilterType = initialType;
+            }
+            const modal = document.getElementById('trash-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderTrashModal();
+        }
+
+        function closeTrashModal() {
+            const modal = document.getElementById('trash-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setTrashFilterType(type) {
+            appState.trashFilterType = type || 'all';
+            renderTrashModal();
+        }
+
+        function renderTrashModal() {
+            if (!Array.isArray(appState.trashBin)) appState.trashBin = [];
+            const q = (document.getElementById('trash-search-q')?.value || '').trim().toLowerCase();
+            const filterType = appState.trashFilterType || 'all';
+
+            ['all', 'stat', 'uq_stat'].forEach(t => {
+                const btnId = t === 'all' ? 'btn-trash-filter-all' : (t === 'stat' ? 'btn-trash-filter-stat' : 'btn-trash-filter-uq');
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+                const active = filterType === t;
+                btn.classList.toggle('bg-slate-900', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('hover:bg-slate-100', !active);
+            });
+
+            const list = appState.trashBin.filter(item => {
+                if (filterType !== 'all' && item.type !== filterType) return false;
+                if (q) {
+                    const r = item.record || {};
+                    const hay = [
+                        item.deletedAt, item.reason, item.deletedBy,
+                        r.hoTen, r.kinhGui, r.soCvDi, r.cvDen, r.nganh, r.soHieu,
+                        r.benA_ten, r.benB_ten, r.soGiay, r.noiDung
+                    ].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const btnRestoreAll = document.getElementById('btn-trash-restore-all');
+            const btnEmptyAll = document.getElementById('btn-trash-empty-all');
+            const hasItems = appState.trashBin.length > 0;
+            if (btnRestoreAll) btnRestoreAll.disabled = !hasItems;
+            if (btnEmptyAll) btnEmptyAll.disabled = !hasItems;
+            if (btnRestoreAll) btnRestoreAll.classList.toggle('opacity-40', !hasItems);
+            if (btnEmptyAll) btnEmptyAll.classList.toggle('opacity-40', !hasItems);
+
+            const tbody = document.getElementById('trash-tbody');
+            if (!tbody) return;
+            updateHeaderBadges();
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center text-slate-400 font-medium">
+                    <i class="fa-solid fa-trash-can text-2xl mb-2 block text-slate-300"></i>
+                    ${appState.trashBin.length === 0 ? 'Thùng rác đang trống. Các bản ghi bị xóa sẽ hiển thị tại đây.' : 'Không có bản ghi nào khớp với bộ lọc hiện tại.'}
+                </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(item => {
+                const r = item.record || {};
+                const isUq = item.type === 'uq_stat';
+                const typeBadge = isUq
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-indigo-100 text-indigo-800">Giấy ủy quyền</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-blue-100 text-blue-800">Công văn xác minh</span>';
+                const personText = isUq
+                    ? (r.benB_ten || r.nguoiNhan || '(Chưa rõ người nhận)')
+                    : (r.hoTen || '(Chưa rõ họ tên)');
+                const orgText = isUq
+                    ? (r.benA_ten || r.donVi || '')
+                    : (r.kinhGui || '');
+                const docInfo = isUq
+                    ? [r.soGiay, r.ngayLap || r.printedAt, r.soLuong ? `SL: ${r.soLuong}` : ''].filter(Boolean).join(' • ')
+                    : [r.soCvDi, r.ngayCvDi, r.cvDen].filter(Boolean).join(' • ');
+
+                return `
+                <tr class="hover:bg-slate-50/90 transition">
+                    <td class="p-2.5 whitespace-nowrap">
+                        <div class="font-semibold text-slate-700">${escHtml(item.deletedAt)}</div>
+                        <div class="text-[10.5px] text-amber-700 font-semibold mt-0.5">${escHtml(item.reason)}</div>
+                    </td>
+                    <td class="p-2.5 whitespace-nowrap">${typeBadge}</td>
+                    <td class="p-2.5 font-bold text-slate-900">${escHtml(personText)}</td>
+                    <td class="p-2.5 text-slate-700">${escHtml(orgText)}</td>
+                    <td class="p-2.5 text-slate-600">${escHtml(docInfo)}</td>
+                    <td class="p-2.5 text-right whitespace-nowrap space-x-1">
+                        <button type="button" onclick="restoreTrashItem('${escHtml(item.trashId)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition cursor-pointer">
+                            <i class="fa-solid fa-rotate-left mr-1"></i>Khôi phục
+                        </button>
+                        <button type="button" onclick="permanentlyDeleteTrashItem('${escHtml(item.trashId)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-[11px] transition cursor-pointer">
+                            Xóa hẳn
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function restoreTrashItem(trashId) {
+            if (!hasPermission('edit')) {
+                showToast('Tài khoản của bạn không có quyền khôi phục hồ sơ!', 'warn');
+                return;
+            }
+            const idx = (appState.trashBin || []).findIndex(x => x.trashId === trashId);
+            if (idx === -1) return;
+            const item = appState.trashBin[idx];
+            const rec = JSON.parse(JSON.stringify(item.record || {}));
+
+            if (item.type === 'uq_stat') {
+                if (!appState.uqPrintedStats.some(x => x.id === rec.id)) {
+                    rec.syncStatus = appState.gsConfig.webAppUrl ? 'pending' : 'local';
+                    appState.uqPrintedStats.unshift(rec);
+                    saveUqStatsToStorage();
+                    if (appState.gsConfig.webAppUrl && appState.gsConfig.autoSyncOnSave) {
+                        postToGSheetsApi(appState.gsConfig.webAppUrl, { action: 'upsertUqStat', record: rec }).catch(() => {});
+                    }
+                    populateUqStatMonthOptions();
+                    renderUqStatsView();
+                }
+            } else {
+                if (!appState.printedStats.some(x => x.id === rec.id)) {
+                    rec.syncStatus = appState.gsConfig.webAppUrl ? 'pending' : 'local';
+                    appState.printedStats.unshift(rec);
+                    saveStatsToStorage();
+                    if (appState.gsConfig.webAppUrl && appState.gsConfig.autoSyncOnSave) {
+                        pushSingleStatToGSheets(rec);
+                    }
+                    populateStatMonthOptions();
+                    renderStatsView();
+                }
+            }
+
+            appState.trashBin.splice(idx, 1);
+            saveTrashToStorage();
+            renderTrashModal();
+            showToast('Đã khôi phục hồ sơ trở lại Sổ thống kê!', 'success');
+        }
+
+        function restoreAllTrashItems() {
+            if (!hasPermission('edit')) {
+                showToast('Tài khoản của bạn không có quyền khôi phục hồ sơ!', 'warn');
+                return;
+            }
+            if (!Array.isArray(appState.trashBin) || appState.trashBin.length === 0) return;
+            const total = appState.trashBin.length;
+            openConfirmModal(
+                `Khôi phục tất cả ${total} hồ sơ`,
+                `Toàn bộ ${total} hồ sơ trong Thùng rác sẽ được đưa trở lại Sổ thống kê tương ứng. Bạn có muốn tiếp tục?`,
+                () => {
+                    let restoredStats = 0;
+                    let restoredUq = 0;
+                    [...appState.trashBin].reverse().forEach(item => {
+                        const rec = JSON.parse(JSON.stringify(item.record || {}));
+                        if (item.type === 'uq_stat') {
+                            if (!appState.uqPrintedStats.some(x => x.id === rec.id)) {
+                                rec.syncStatus = appState.gsConfig.webAppUrl ? 'pending' : 'local';
+                                appState.uqPrintedStats.unshift(rec);
+                                restoredUq++;
+                                if (appState.gsConfig.webAppUrl && appState.gsConfig.autoSyncOnSave) {
+                                    postToGSheetsApi(appState.gsConfig.webAppUrl, { action: 'upsertUqStat', record: rec }).catch(() => {});
+                                }
+                            }
+                        } else {
+                            if (!appState.printedStats.some(x => x.id === rec.id)) {
+                                rec.syncStatus = appState.gsConfig.webAppUrl ? 'pending' : 'local';
+                                appState.printedStats.unshift(rec);
+                                restoredStats++;
+                                if (appState.gsConfig.webAppUrl && appState.gsConfig.autoSyncOnSave) {
+                                    pushSingleStatToGSheets(rec);
+                                }
+                            }
+                        }
+                    });
+                    appState.trashBin = [];
+                    saveTrashToStorage();
+                    if (restoredStats > 0) {
+                        saveStatsToStorage();
+                        populateStatMonthOptions();
+                        renderStatsView();
+                    }
+                    if (restoredUq > 0) {
+                        saveUqStatsToStorage();
+                        populateUqStatMonthOptions();
+                        renderUqStatsView();
+                    }
+                    renderTrashModal();
+                    closeConfirmModal();
+                    showToast(`Đã khôi phục ${restoredStats + restoredUq} hồ sơ từ Thùng rác!`, 'success');
+                }
+            );
+        }
+
+        function permanentlyDeleteTrashItem(trashId) {
+            if (!hasPermission('delete')) {
+                showToast('Tài khoản của bạn không có quyền xóa vĩnh viễn!', 'warn');
+                return;
+            }
+            openConfirmModal(
+                'Xóa vĩnh viễn hồ sơ',
+                'Hồ sơ này sẽ bị xóa vĩnh viễn khỏi Thùng rác và không thể khôi phục nữa. Bạn có chắc chắn?',
+                () => {
+                    appState.trashBin = (appState.trashBin || []).filter(x => x.trashId !== trashId);
+                    saveTrashToStorage();
+                    renderTrashModal();
+                    closeConfirmModal();
+                    showToast('Đã xóa vĩnh viễn hồ sơ khỏi Thùng rác.', 'info');
+                }
+            );
+        }
+
+        function emptyTrashBin() {
+            if (!hasPermission('delete')) {
+                showToast('Tài khoản của bạn không có quyền dọn sạch Thùng rác!', 'warn');
+                return;
+            }
+            const total = (appState.trashBin || []).length;
+            if (total === 0) return;
+            openConfirmModal(
+                `Dọn sạch Thùng rác (${total} hồ sơ)`,
+                `Tất cả ${total} hồ sơ trong Thùng rác sẽ bị xóa vĩnh viễn và không thể khôi phục. Bạn có chắc chắn muốn tiếp tục?`,
+                () => {
+                    appState.trashBin = [];
+                    saveTrashToStorage();
+                    renderTrashModal();
+                    closeConfirmModal();
+                    showToast('Đã dọn sạch Thùng rác!', 'info');
+                }
+            );
         }
 
         function exportStatsToExcelXls() {
@@ -11376,7 +11962,9 @@ ${joinedBody}
                 showToast('Tài khoản của bạn không có quyền xóa hồ sơ ủy quyền!', 'warn');
                 return;
             }
-            openConfirmModal('Xóa hồ sơ thống kê ủy quyền', 'Bạn có chắc muốn xóa hồ sơ ủy quyền này khỏi Sổ thống kê?', () => {
+            openConfirmModal('Chuyển hồ sơ ủy quyền vào Thùng rác', 'Hồ sơ ủy quyền này sẽ được chuyển vào Thùng rác (có thể khôi phục lại khi cần) và gỡ khỏi Sổ thống kê hiện tại. Bạn có muốn tiếp tục?', () => {
+                const target = appState.uqPrintedStats.find(x => x.id === id);
+                if (target) moveItemsToTrash('uq_stat', [target], 'Xóa ủy quyền');
                 appState.uqPrintedStats = appState.uqPrintedStats.filter(x => x.id !== id);
                 saveUqStatsToStorage();
                 if (appState.gsConfig.webAppUrl) {
@@ -11385,7 +11973,7 @@ ${joinedBody}
                 populateUqStatMonthOptions();
                 renderUqStatsView();
                 closeConfirmModal();
-                showToast('Đã xóa hồ sơ khỏi Sổ thống kê ủy quyền!', 'info');
+                showToast('Đã chuyển hồ sơ ủy quyền vào Thùng rác (có thể khôi phục)!', 'info');
             });
         }
 
