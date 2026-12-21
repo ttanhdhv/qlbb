@@ -6938,7 +6938,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
 
             // 2. Dòng Kính gửi (Chỉ dành cho Mẫu 1..6 & Mẫu tự nạp; Mẫu 7 là Giấy xác nhận không có Kính gửi)
             const kinhGuiHtml = isGiayXacNhan ? '' : `
-                <p style="margin: 10pt 0 10pt 0; text-indent: 36pt; font-size: ${fontSize}; line-height: 1.42; text-align: left;">
+                <p style="margin: 18pt 0 16pt 0; text-indent: 36pt; font-size: ${fontSize}; line-height: 1.42; text-align: left;">
                     Kính gửi: ${wrapRed(kinhGui, '..................................................', boldKg, 'hdr_kinh_gui')}
                 </p>
             `;
@@ -7221,9 +7221,9 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             let qrFootnoteHtml = '';
             if (appState.showQrNote) {
                 const topSpacingStyle = (!forWord && qrPos === 'bottom')
-                    ? 'margin-top: auto; padding-top: 16pt;'
-                    : 'margin-top: 22pt;';
-                const wordSpacer = (forWord && qrPos === 'bottom') ? '<div style="height:28pt;">&nbsp;</div>' : '';
+                    ? 'margin-top: auto; padding-top: 20pt; margin-bottom: -7mm;'
+                    : 'margin-top: 34pt;';
+                const wordSpacer = (forWord && qrPos === 'bottom') ? '<div style="height:44pt;">&nbsp;</div>' : '';
                 const qrLineTable = `<table cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin:0 0 4pt 0;"><tr><td style="width:148pt; border-top:1pt solid #000000; font-size:1pt; line-height:1pt;">&nbsp;</td></tr></table>`;
                 qrFootnoteHtml = `
                     ${wordSpacer}
@@ -7232,7 +7232,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                         <div>
                             <sup style="font-size:8.5pt; font-weight:bold;">1</sup><strong><u>Lưu ý</u>:</strong>
                             <span data-slot="qr_text">${escHtml(qrText)}</span>
-                            <a data-slot="qr_url" href="${escHtml(qrUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0563c1; text-decoration:underline;">${escHtml(qrUrl)}</a>
+                            <a data-slot="qr_url" href="${escHtml(qrUrl)}" target="_blank" rel="noopener noreferrer" style="color:#000000; font-weight:bold; text-decoration:none;">${escHtml(qrUrl)}</a>
                         </div>
                     </div>
                 `;
