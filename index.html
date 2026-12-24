@@ -3739,6 +3739,10 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                             <p class="text-xs text-slate-500 mt-0.5">Theo dõi chuyên viên ủy quyền, người nhận bàn giao, số lượng văn bằng/chứng chỉ và tình trạng hoàn trả sổ gốc sau đợt phát.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-bulk-delete-uq-stats" onclick="deleteSelectedUqStatRecords()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>Xóa đã chọn (<span id="lbl-selected-uq-stats-count">0</span>)</span>
+                            </button>
                             <button type="button" id="btn-uq-stats-sync-now" onclick="syncTwoWayWithGSheets(true)" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-2xs transition flex items-center gap-1.5" title="Đồng bộ 2 chiều Sổ Thống kê Ủy quyền lên Google Sheets">
                                 <i class="fa-solid fa-rotate"></i>
                                 <span>Đồng bộ Sheets</span>
@@ -3790,6 +3794,9 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] border-b border-slate-200 whitespace-nowrap">
+                                    <th class="p-3 font-bold text-center w-10">
+                                        <input type="checkbox" id="chk-uq-stats-select-all" onchange="toggleSelectAllUqStats(this.checked)" class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 cursor-pointer" title="Chọn / Bỏ chọn tất cả biên bản đang hiển thị">
+                                    </th>
                                     <th class="p-3 font-bold text-center">STT</th>
                                     <th class="p-3 font-bold">Thời gian lập</th>
                                     <th class="p-3 font-bold">Loại hồ sơ</th>
@@ -3804,7 +3811,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
                                     <th class="p-3 font-bold text-right">Thao tác</th>
                                 </tr>
                             </thead>
-                            <tbody id="uq-stats-tbody" class="divide-y divide-slate-100"><tr><td colspan="12" class="p-8 text-center text-slate-400 font-medium">Chưa có hồ sơ ủy quyền nào khớp bộ lọc. Hãy in hoặc bấm "Lưu thống kê" ở tab Soạn &amp; In Giấy Ủy quyền!</td></tr></tbody>
+                            <tbody id="uq-stats-tbody" class="divide-y divide-slate-100"><tr><td colspan="13" class="p-8 text-center text-slate-400 font-medium">Chưa có hồ sơ ủy quyền nào khớp bộ lọc. Hãy in hoặc bấm "Lưu thống kê" ở tab Soạn &amp; In Giấy Ủy quyền!</td></tr></tbody>
                         </table>
                     </div>
                 </div>
@@ -4506,6 +4513,7 @@ PHÓ TRƯỞNG PHÒNG</textarea>
             uqA4Zoom: 1,
             loadedUqStatId: null,
             uqPrintedStats: [],
+            selectedUqStatIds: new Set(),
             uqBbRows: JSON.parse(JSON.stringify(DEFAULT_BB_HANDOVER_ITEMS)),
             editingAuthId: null,
             editingDiplomaSignerId: null,
@@ -9150,16 +9158,25 @@ ${cleanedWordPage2}
                 ? (dupInfoOpt || analyzeStatDuplicates(appState.printedStats)).dupIds
                 : null;
 
-            return appState.printedStats.filter(r => {
-                if (dupIds && !dupIds.has(r.id)) return false;
-                if (m && r.monthKey !== m) return false;
-                if (t && r.phanLoai !== t) return false;
+            const matched = [];
+            appState.printedStats.forEach((r, origIdx) => {
+                if (dupIds && !dupIds.has(r.id)) return;
+                if (m && r.monthKey !== m) return;
+                if (t && r.phanLoai !== t) return;
                 if (q) {
                     const hay = [r.soCvDi, r.kinhGui, r.cvDen, r.hoTen, r.nganh, r.soHieu, r.soVaoSo, r.nguoiKy].join(' ').toLowerCase();
-                    if (!hay.includes(q)) return false;
+                    if (!hay.includes(q)) return;
                 }
-                return true;
+                matched.push({ r, score: parseStatRecordOrderScore(r, origIdx) });
             });
+
+            // Xếp cũ nhất lên trên, mới nhất xuống dưới cùng
+            matched.sort((a, b) => {
+                if (a.score.printedMs !== b.score.printedMs) return a.score.printedMs - b.score.printedMs;
+                if (a.score.idMs !== b.score.idMs) return a.score.idMs - b.score.idMs;
+                return b.score.idx - a.score.idx;
+            });
+            return matched.map(x => x.r);
         }
 
         function renderStatsView() {
@@ -9455,7 +9472,7 @@ ${cleanedWordPage2}
                     const hay = [
                         item.deletedAt, item.reason, item.deletedBy,
                         r.hoTen, r.kinhGui, r.soCvDi, r.cvDen, r.nganh, r.soHieu,
-                        r.benA_ten, r.benB_ten, r.soGiay, r.noiDung
+                        r.benA, r.benB, r.donViB, r.loaiHoSo, r.ngayCapPhat, r.ghiChuSoHieu
                     ].join(' ').toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
@@ -9489,13 +9506,13 @@ ${cleanedWordPage2}
                     ? '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-indigo-100 text-indigo-800">Giấy ủy quyền</span>'
                     : '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-blue-100 text-blue-800">Công văn xác minh</span>';
                 const personText = isUq
-                    ? (r.benB_ten || r.nguoiNhan || '(Chưa rõ người nhận)')
+                    ? (r.benB || r.benB_ten || r.nguoiNhan || '(Chưa rõ người nhận)')
                     : (r.hoTen || '(Chưa rõ họ tên)');
                 const orgText = isUq
-                    ? (r.benA_ten || r.donVi || '')
+                    ? ([r.donViB, r.benA ? `Bên A: ${r.benA}` : ''].filter(Boolean).join(' • '))
                     : (r.kinhGui || '');
                 const docInfo = isUq
-                    ? [r.soGiay, r.ngayLap || r.printedAt, r.soLuong ? `SL: ${r.soLuong}` : ''].filter(Boolean).join(' • ')
+                    ? [r.loaiHoSo, r.ngayCapPhat || r.createdAt, r.slVbcc ? `SL: ${r.slVbcc}` : ''].filter(Boolean).join(' • ')
                     : [r.soCvDi, r.ngayCvDi, r.cvDen].filter(Boolean).join(' • ');
 
                 return `
@@ -11749,15 +11766,24 @@ ${joinedBody}
             const m = document.getElementById('uq-stat-filter-month')?.value || '';
             const st = document.getElementById('uq-stat-filter-status')?.value || '';
 
-            return appState.uqPrintedStats.filter(r => {
-                if (m && r.monthKey !== m) return false;
-                if (st && r.trangThai !== st) return false;
+            const matched = [];
+            appState.uqPrintedStats.forEach((r, origIdx) => {
+                if (m && r.monthKey !== m) return;
+                if (st && r.trangThai !== st) return;
                 if (q) {
                     const hay = [r.loaiHoSo, r.ngayCapPhat, r.benA, r.benB, r.donViB, r.cccdB, r.diaDiem, r.ghiChuSoHieu].join(' ').toLowerCase();
-                    if (!hay.includes(q)) return false;
+                    if (!hay.includes(q)) return;
                 }
-                return true;
+                matched.push({ r, score: parseStatRecordOrderScore({ printedAt: r.createdAt || r.printedAt, id: r.id }, origIdx) });
             });
+
+            // Xếp cũ nhất lên trên, mới nhất xuống dưới cùng
+            matched.sort((a, b) => {
+                if (a.score.printedMs !== b.score.printedMs) return a.score.printedMs - b.score.printedMs;
+                if (a.score.idMs !== b.score.idMs) return a.score.idMs - b.score.idMs;
+                return b.score.idx - a.score.idx;
+            });
+            return matched.map(x => x.r);
         }
 
         function renderUqStatsView() {
@@ -11779,15 +11805,24 @@ ${joinedBody}
             const tbody = document.getElementById('uq-stats-tbody');
             if (!tbody) return;
 
+            const existingIds = new Set(appState.uqPrintedStats.map(r => r.id));
+            if (!(appState.selectedUqStatIds instanceof Set)) appState.selectedUqStatIds = new Set();
+            appState.selectedUqStatIds.forEach(id => { if (!existingIds.has(id)) appState.selectedUqStatIds.delete(id); });
+
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" class="p-8 text-center text-slate-400 font-medium">Chưa có hồ sơ ủy quyền nào khớp bộ lọc. Hãy in hoặc bấm "Lưu thống kê" ở tab Soạn &amp; In Giấy Ủy quyền!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="13" class="p-8 text-center text-slate-400 font-medium">Chưa có hồ sơ ủy quyền nào khớp bộ lọc. Hãy in hoặc bấm "Lưu thống kê" ở tab Soạn &amp; In Giấy Ủy quyền!</td></tr>`;
+                updateUqStatsSelectionToolbar(list);
                 return;
             }
 
             tbody.innerHTML = list.map((r, idx) => {
                 const isReturned = r.trangThai === 'Đã hoàn trả hồ sơ';
+                const isChecked = appState.selectedUqStatIds.has(r.id);
                 return `
-                    <tr class="hover:bg-blue-50/50 transition">
+                    <tr class="${isChecked ? 'bg-rose-50/70 hover:bg-rose-50' : 'hover:bg-blue-50/50'} transition">
+                        <td class="p-2.5 text-center">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectUqStatRow('${escHtml(r.id)}', this.checked)" class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 cursor-pointer" aria-label="Chọn biên bản ${idx + 1}">
+                        </td>
                         <td class="p-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
                         <td class="p-2.5 whitespace-nowrap text-slate-600">${escHtml(r.createdAt)}</td>
                         <td class="p-2.5 whitespace-nowrap">
@@ -11821,6 +11856,80 @@ ${joinedBody}
                     </tr>
                 `;
             }).join('');
+            updateUqStatsSelectionToolbar(list);
+        }
+
+        function updateUqStatsSelectionToolbar(filteredList) {
+            if (!(appState.selectedUqStatIds instanceof Set)) appState.selectedUqStatIds = new Set();
+            const list = Array.isArray(filteredList) ? filteredList : getFilteredUqStats();
+            const count = appState.selectedUqStatIds.size;
+            const btn = document.getElementById('btn-bulk-delete-uq-stats');
+            const lbl = document.getElementById('lbl-selected-uq-stats-count');
+            if (lbl) lbl.textContent = String(count);
+            if (btn) btn.classList.toggle('hidden', count === 0);
+
+            const chkAll = document.getElementById('chk-uq-stats-select-all');
+            if (chkAll) {
+                if (list.length === 0) {
+                    chkAll.checked = false;
+                    chkAll.indeterminate = false;
+                } else {
+                    const selectedInView = list.filter(r => appState.selectedUqStatIds.has(r.id)).length;
+                    chkAll.checked = selectedInView === list.length;
+                    chkAll.indeterminate = selectedInView > 0 && selectedInView < list.length;
+                }
+            }
+        }
+
+        function toggleSelectUqStatRow(statId, checked) {
+            if (!(appState.selectedUqStatIds instanceof Set)) appState.selectedUqStatIds = new Set();
+            if (checked) appState.selectedUqStatIds.add(statId);
+            else appState.selectedUqStatIds.delete(statId);
+            renderUqStatsView();
+        }
+
+        function toggleSelectAllUqStats(checked) {
+            if (!(appState.selectedUqStatIds instanceof Set)) appState.selectedUqStatIds = new Set();
+            const list = getFilteredUqStats();
+            list.forEach(r => {
+                if (checked) appState.selectedUqStatIds.add(r.id);
+                else appState.selectedUqStatIds.delete(r.id);
+            });
+            renderUqStatsView();
+        }
+
+        function deleteSelectedUqStatRecords() {
+            if (!hasPermission('delete')) {
+                showToast('Tài khoản của bạn không có quyền xóa hồ sơ ủy quyền!', 'warn');
+                return;
+            }
+            if (!(appState.selectedUqStatIds instanceof Set) || appState.selectedUqStatIds.size === 0) {
+                showToast('Vui lòng tích chọn ít nhất 1 biên bản để xóa.', 'warn');
+                return;
+            }
+            const idsToDelete = Array.from(appState.selectedUqStatIds);
+            const total = idsToDelete.length;
+            openConfirmModal(
+                `Chuyển ${total} biên bản vào Thùng rác`,
+                `Bạn có chắc muốn chuyển ${total} hồ sơ ủy quyền đã chọn vào Thùng rác (có thể khôi phục lại khi cần) và gỡ khỏi Sổ thống kê hiện tại?`,
+                () => {
+                    const delSet = new Set(idsToDelete);
+                    const removed = appState.uqPrintedStats.filter(r => delSet.has(r.id));
+                    moveItemsToTrash('uq_stat', removed, 'Xóa nhiều biên bản ủy quyền');
+                    appState.uqPrintedStats = appState.uqPrintedStats.filter(r => !delSet.has(r.id));
+                    appState.selectedUqStatIds.clear();
+                    saveUqStatsToStorage();
+                    if (appState.gsConfig.webAppUrl) {
+                        idsToDelete.forEach(id => {
+                            postToGSheetsApi(appState.gsConfig.webAppUrl, { action: 'deleteUqStat', id }).catch(() => {});
+                        });
+                    }
+                    populateUqStatMonthOptions();
+                    renderUqStatsView();
+                    closeConfirmModal();
+                    showToast(`Đã chuyển ${total} biên bản ủy quyền vào Thùng rác!`, 'info');
+                }
+            );
         }
 
         function toggleUqReturnStatus(id) {
